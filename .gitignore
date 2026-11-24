@@ -1,0 +1,9 @@
+# Not tracked: caches and data/reference outputs
+__pycache__/
+*.pyc
+.pytest_cache/
+*.mat
+*.npz
+*.npy
+*.nc
+*.h5
