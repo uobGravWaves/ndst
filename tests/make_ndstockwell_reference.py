@@ -2,7 +2,7 @@
 test_nph_ndst_regression.py.
 
 Reads the inputs and call arguments of every case in
-    <NDST_REF_DIR>/nph_ndst_reference.mat      (made by matlab/make_nph_ndst_reference.m)
+    <NDST_REF_DIR>/nph_ndst_reference.mat  (made by matlab/make_nph_ndst_reference.m)
 runs ndstockwell on each, and saves every output field to
     <NDST_REF_DIR>/ndstockwell_reference.npz
 Keys are '<case name>/<field>' ('<case name>/<field>/<i>' for cell-format fields, and

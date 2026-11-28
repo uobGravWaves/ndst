@@ -38,6 +38,8 @@ packages = ["src/ndstockwell"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# first-party modules for import sorting: the package and the test-only faithful port
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 # E/W pycodestyle, F pyflakes, I isort, N pep8-naming (as uobGravWaves/atmosgw-curate)

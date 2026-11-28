@@ -2,11 +2,12 @@
 references.
 
 1. nph_ndst.py against MATLAB nph_ndst.m: every case in
-       <NDST_REF_DIR>/nph_ndst_reference.mat   (made by matlab/make_nph_ndst_reference.m)
+       <NDST_REF_DIR>/nph_ndst_reference.mat  (made by matlab/make_nph_ndst_reference.m)
    60 random 1-4-D synthetic cases, 50 HIRDLS/SABER profiles and 4 AIRS cases
    (2007-01-01). Tolerances, relative to the maximum |MATLAB value| of each field:
        scales, freqs, allgws, IN        1e-12  (exact in principle)
-       A, HA, HR, BoostFactor, ST       1e-5   (single-precision voices, round-off ~1e-7)
+       A, HA, HR, BoostFactor, ST       1e-5   (single-precision voices, round-off
+                                                ~1e-7)
        C, R, F1..F4                     take the value of the strongest voice, so they
                                         may differ at near-tie points; allowed only
                                         where A agrees to 1e-5
@@ -16,7 +17,7 @@ references.
    same places (see docs/validation.md, change A1).
 
 2. ndstockwell against its own saved outputs on the same inputs:
-       <NDST_REF_DIR>/ndstockwell_reference.npz   (made by make_ndstockwell_reference.py)
+       <NDST_REF_DIR>/ndstockwell_reference.npz  (made by make_ndstockwell_reference.py)
    Bit-for-bit by default. Results may differ in the last bits between numpy/scipy
    versions or machines; if so, set the environment variable NDST_TOLERANCE (e.g. 1e-6)
    to accept relative differences up to that size (shapes and NaN patterns must still
@@ -46,9 +47,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 import scipy.io
-from nph_ndst import nph_ndst
 
 from ndstockwell import ndstockwell
+from nph_ndst import nph_ndst
 
 _REF_DIR = os.environ.get("NDST_REF_DIR")
 REF_DIR = Path(_REF_DIR) if _REF_DIR else None
@@ -121,7 +122,8 @@ def run(fn, data, args):
 
 def as_array(x):
     """Field value as one complex array; cell outputs (lists) are concatenated."""
-    if isinstance(x, (list, tuple)) or (isinstance(x, np.ndarray) and x.dtype == object):
+    is_cell = isinstance(x, np.ndarray) and x.dtype == object
+    if isinstance(x, (list, tuple)) or is_cell:
         return np.concatenate(
             [np.atleast_1d(np.asarray(v, dtype=complex)).ravel() for v in x]
         )
@@ -216,7 +218,8 @@ if NDST_REF is not None and NDST_REF.exists():
 def test_ndstockwell_matches_saved(case):
     name, data, args = case[:3]
     tol = float(os.environ.get("NDST_TOLERANCE", "0"))
-    saved = {k[len(name) + 1 :]: v for k, v in SAVED.items() if k.startswith(name + "/")}
+    prefix = name + "/"
+    saved = {k[len(prefix) :]: v for k, v in SAVED.items() if k.startswith(prefix)}
     st, err = run(ndstockwell, data, args)
     saved_err = str(saved.pop("_error", ""))
     assert err == saved_err, "error now %r, saved %r" % (err, saved_err)
