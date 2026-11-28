@@ -172,7 +172,13 @@ def compare_to_matlab(st_matlab, st_python):
     return fail
 
 
-@pytest.mark.skipif(not CASES, reason="MATLAB reference %s not found" % MATLAB_REF)
+_NO_DIR = "NDST_REF_DIR not set"
+
+
+@pytest.mark.skipif(
+    not CASES,
+    reason=("MATLAB reference %s not found" % MATLAB_REF) if REF_DIR else _NO_DIR,
+)
 @pytest.mark.parametrize("case", CASES, ids=[c[0] for c in CASES])
 def test_faithful_port_matches_matlab(case):
     name, data, args, st_matlab, err_matlab = case
@@ -213,7 +219,10 @@ if NDST_REF is not None and NDST_REF.exists():
         SAVED = {k: z[k] for k in z.files}
 
 
-@pytest.mark.skipif(SAVED is None, reason="reference %s not found" % NDST_REF)
+@pytest.mark.skipif(
+    SAVED is None,
+    reason=("reference %s not found" % NDST_REF) if REF_DIR else _NO_DIR,
+)
 @pytest.mark.parametrize("case", CASES, ids=[c[0] for c in CASES])
 def test_ndstockwell_matches_saved(case):
     name, data, args = case[:3]

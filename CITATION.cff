@@ -1,0 +1,62 @@
+# DRAFT: authors and preferred citation to be agreed with N. P. Hindley.
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below (and Hindley et al., 2016, listed under references) and this software."
+title: "ndstockwell: N-dimensional Stockwell transform"
+type: software
+authors:
+  - family-names: Hindley
+    given-names: Neil P.
+    affiliation: University of Bath
+  - family-names: Wright
+    given-names: Corwin J.
+    affiliation: University of Bath
+repository-code: "https://github.com/uobGravWaves/ndstockwell"
+license: BSD-3-Clause
+version: 0.1.0
+keywords:
+  - Stockwell transform
+  - S-transform
+  - spectral analysis
+  - gravity waves
+preferred-citation:
+  type: article
+  title: "Exploring gravity wave characteristics in 3-D using a novel S-transform technique: AIRS/Aqua measurements over the Southern Andes and Drake Passage"
+  authors:
+    - family-names: Wright
+      given-names: Corwin J.
+    - family-names: Hindley
+      given-names: Neil P.
+    - family-names: Hoffmann
+      given-names: Lars
+    - family-names: Alexander
+      given-names: M. Joan
+    - family-names: Mitchell
+      given-names: Nicholas J.
+  journal: "Atmospheric Chemistry and Physics"
+  volume: 17
+  issue: 13
+  start: 8553
+  end: 8575
+  year: 2017
+  doi: "10.5194/acp-17-8553-2017"
+references:
+  - type: article
+    title: "A two-dimensional Stockwell transform for gravity wave analysis of AIRS measurements"
+    authors:
+      - family-names: Hindley
+        given-names: Neil P.
+      - family-names: Smith
+        given-names: Nathan D.
+      - family-names: Wright
+        given-names: Corwin J.
+      - family-names: Rees
+        given-names: D. Andrew S.
+      - family-names: Mitchell
+        given-names: Nicholas J.
+    journal: "Atmospheric Measurement Techniques"
+    volume: 9
+    issue: 6
+    start: 2545
+    end: 2565
+    year: 2016
+    doi: "10.5194/amt-9-2545-2016"
