@@ -10,7 +10,7 @@ original. N. P. Hindley agreed changes A1, C1 and D1 (2026-11-27).
 
 | | Change | Effect on results |
 |---|---|---|
-| A1 | The Hilbert mask is built from index geometry: k is paired with -k by position, the lower linear index gets 2, its partner 0, and self-paired coefficients get 1. The original paired coefficients by sorting the absolute imaginary part of the single-precision spectrum. When different pairs had exactly equal values (common in large single-precision spectra) the sort interleaved them and some pairs kept the wrong half. The same rule is now used for `allgws` (1 at self-paired coefficients, not wherever imag = 0), for guided-mode pair selection, and for symmetric (real-spectrum) input, which no longer needs a special case. | Changed only where the old mask was wrong. AIRS 3-D test granules: about 70 of 85,000 pairs per granule were mis-assigned, changing A by up to 2% and BoostFactor by up to 6% (relative to the field maximum). HIRDLS and SABER: no change. |
+| A1 | The Hilbert mask is built from index geometry: k is paired with -k by position, the lower linear index gets 2, its partner 0, and self-paired coefficients get 1. The original paired coefficients by sorting the absolute imaginary part of the single-precision spectrum. When different pairs had exactly equal values (common in large single-precision spectra) the sort interleaved them and some pairs kept the wrong half. The same rule is now used for `allgws` (1 at self-paired coefficients, not wherever imag = 0), for guided-mode pair selection, and for symmetric (real-spectrum) input, which no longer needs a special case. | Changed only where the old mask was wrong. AIRS 3-D test granules: about 70 of 85,000 pairs per granule were mis-assigned, changing A by up to 2% and BoostFactor by up to 6% (relative to the field maximum). HIRDLS and SABER: rare; 2 of 55,611 SG- and Hindley23-detrended profiles change (HA by up to 2.6%, item 6 below). |
 | B1 | Precision unchanged (single). | none |
 | C1 | 1-D `ST` is the plain transpose of the voices. MATLAB's `'` also conjugated them, giving the opposite phase sign to `freqs` and to the N-D output. | 1-D `ST` is now the conjugate of the old one. Everything else for 1-D is unchanged. Note for any port of gwanalyse_limb: its line 446 (`FullST = ST.ST'`) and line 523 (co-spectrum `ST.ST .* conj(PairST.ST)`) were written against the conjugated output. |
 | D1 | Boosting stays on by default for 1-D. The code's behaviour is kept, and this documentation now matches it; the MATLAB header said off. | none |
@@ -65,8 +65,38 @@ of none, and `HA` is 0 rather than NaN.
      centre.
    - **Speed:** a 2.8M-point 5-D array with 60 guided scales takes 18 s.
 
-The validation scripts themselves were throwaway. A permanent, smaller test set is
-kept in `tests/` (see below).
+6. **Detrended limb data, as used for gravity-wave analysis** (2026-11-28; MATLAB
+   R2024b Update 6, `nph_ndst.m` dated 2023-04-22, md5 148c759b; Python 3.12.4,
+   numpy 2.5.5, scipy 1.18.1). HIRDLS and SABER on 2007-01-01, 04-01, 07-01 and
+   10-01, loaded with `get_limbsounders` and detrended two ways with
+   `gwanalyse_limb`'s own functions and default settings:
+   - **Savitzky-Golay:** order 2, 18 km frame, on the 18-60 km, 0.5 km grid.
+   - **Hindley23:** the precomputed planetary-wave residuals (`GetHindleyPWs`), with
+     its outlier removal.
+
+   Each profile was then transformed as `gwanalyse_limb` does it: missing levels set
+   to 0, 20 zeros at each end, scales `1:NLevs/2`, mean dz, c = 1. In total 55,611
+   profiles were compared on every output field, including the padding; the full
+   `ST` was compared for every 10th profile (5,570).
+   - **Inputs:** `gwanalyse_limb` itself (`Analysis` 1) gives identical A and Tp from
+     the same inputs in all 16 cases (difference 0 at 4.7 million levels, same NaN
+     pattern). So the inputs are exactly what `gwanalyse_limb` transforms.
+   - **Faithful port against MATLAB:** all 55,611 profiles agree (A, HA, HR,
+     BoostFactor, ST at most 7.5e-7 of the field maximum; allgws 1.1e-16; C and F1
+     differ only at near-ties where A agrees).
+   - **v2 against MATLAB:** agrees on 55,609 profiles to the same tolerances. v2's 1-D
+     `ST` equals the conjugate of MATLAB's (C1) to 4.1e-7. The two exceptions
+     (HIRDLS SG 2007-07-01 profile 4383: A 1.0%, HA 2.6%, BoostFactor 2.0%; SABER SG
+     2007-07-01 profile 388: HA 1.2%) are A1. In each, two different conjugate pairs
+     (k = 40 and 32; k = 46 and 43) have exactly equal |imag F| in single precision,
+     and the sort-based mask keeps the wrong half of one pair. Against
+     `scipy.signal.hilbert`, v2's mask gives the analytic signal to 4e-16, the old
+     mask only to 1.5-2.8% of the signal maximum.
+   - **v2 against the faithful port:** bit-identical on every field except 1-D `ST`
+     (conjugate, C1) and those two profiles.
+
+The validation scripts were not kept in the repository. A permanent, smaller test set
+is kept in `tests/` (see below).
 
 **2026-11-28, packaging:** the move to `src/ndstockwell/`, the PEP 8 renaming of the
 code and tests, and the reference rename left every output bit-identical: the

@@ -45,6 +45,9 @@ in [docs/usage.md](docs/usage.md), which also gives the sign convention.
 - `ndstockwell` agrees with a MATLAB copy patched with the same corrections on
   28,515 comparisons (synthetic, limb and AIRS), and with an independent
   brute-force implementation in 2-D to 6-D.
+- On 55,611 HIRDLS and SABER profiles detrended for gravity-wave analysis
+  (Savitzky-Golay and Hindley23), `ndstockwell` agrees with MATLAB except on 2
+  profiles, where the MATLAB Hilbert mask is wrong (correction A1).
 - Known answers: analytic signal, plane waves and wave packets up to 5-D.
 
 Details, tolerances and the list of corrections (A1-G) are in
