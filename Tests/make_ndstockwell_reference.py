@@ -1,16 +1,16 @@
-"""Save nph_ndst_v2 outputs on the MATLAB reference inputs, for test_nph_ndst_regression.py.
+"""Save ndstockwell outputs on the MATLAB reference inputs, for test_nph_ndst_regression.py.
 
 Reads the inputs and call arguments of every case in
     <LocalDataDir>/corwin/tests/nph_ndst_reference.mat      (made by make_nph_ndst_reference.m)
-runs nph_ndst_v2 on each, and saves every output field to
-    <LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz
+runs ndstockwell on each, and saves every output field to
+    <LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz   (old name kept)
 Keys are '<case name>/<field>' ('<case name>/<field>/<i>' for cell-format fields, and
 '<case name>/_error' if the call failed), plus '_info' (date, machine, numpy/scipy versions).
 No pickling, so it loads with np.load(..., allow_pickle=False).
 
-Run after an intended change to nph_ndst_v2, once the differences reported by the regression
+Run after an intended change to ndstockwell, once the differences reported by the regression
 test have been checked:
-    ~/.venvs/gw-analysis/bin/python <this folder>/make_nph_ndst_v2_reference.py
+    ~/.venvs/gw-analysis/bin/python <this folder>/make_ndstockwell_reference.py
 It refuses to overwrite an existing reference file: rename or delete the old one first.
 Set NDST_REF_DIR to read and write somewhere else.
 
@@ -18,6 +18,7 @@ Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 
 change log:
   2026/11/24 [Claude] created
+  2026/11/28 [Claude] nph_ndst_v2 renamed ndstockwell; reference file name unchanged
 """
 import os
 import platform
@@ -37,7 +38,7 @@ if T.V2Ref.exists():
 
 Out = {}
 for Name, IN, Args, _, _ in T.Cases:
-    ST, Err = T.run(T.nph_ndst_v2, IN, Args)
+    ST, Err = T.run(T.ndstockwell, IN, Args)
     if Err:
         Out[Name + '/_error'] = np.array(Err)
         continue

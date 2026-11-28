@@ -1,5 +1,5 @@
 """
-nph_ndst_v2.py
+ndstockwell.py
 Corrected Python version of nph_ndst.m: N-D Stockwell Transform (any N >= 1), developed
 by Neil Hindley, University of Bath, 2017 (see Hindley et al., AMT, 2016, for the
 effect of c; reference not re-checked for this port).
@@ -8,6 +8,7 @@ History:
   2026/11/23 [Claude] nph_ndst.py: faithful port of MatlabFunctions/Personal/STransform/nph_ndst.m
              (file dated 2023/04/22), MATLAB quirks kept.
   2026/11/24 [Claude] nph_ndst_v2.py: fixes below (agreed with the user, options A1 B1 C1 D1 E1 F1).
+  2026/11/28 [Claude] renamed nph_ndst_v2 -> ndstockwell (file and function; N. Hindley agreed A1, C1, D1).
 
 CHANGES FROM nph_ndst.m / nph_ndst.py
   A1 Hilbert mask by index geometry. Each FFT coefficient k is paired with -k (mod n in every
@@ -43,8 +44,8 @@ CHANGES FROM nph_ndst.m / nph_ndst.py
      brute-force implementation (no MATLAB reference exists above 4-D).
 
 USAGE (same argument order as MATLAB)
-    ST = nph_ndst_v2(IN)
-    ST = nph_ndst_v2(IN, scales, point_spacing, c, *options)
+    ST = ndstockwell(IN)
+    ST = ndstockwell(IN, scales, point_spacing, c, *options)
 
   IN            : N-D numpy array (N >= 1 non-singleton dimensions). Singleton dimensions
                   are squeezed out, as in MATLAB. 1-D input is treated as a 1 x n row.
@@ -113,7 +114,7 @@ import numpy as np
 import scipy.fft
 
 
-def nph_ndst_v2(IN, *varargin):
+def ndstockwell(IN, *varargin):
 
     IN = np.squeeze(np.asarray(IN))
     if not np.issubdtype(IN.dtype, np.inexact):

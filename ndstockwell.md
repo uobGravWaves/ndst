@@ -1,10 +1,10 @@
-# nph_ndst_v2.py: N-D Stockwell transform (Python)
+# ndstockwell.py: N-D Stockwell transform (Python)
 
 Corrected Python version of Neil Hindley's `nph_ndst.m` (MatlabFunctions/Personal/STransform, file
 dated 2023/04/22). It takes input of any number of dimensions (MATLAB: 1-4).
 
 - `nph_ndst.py` is the faithful port. It reproduces MATLAB, including its quirks, and is kept as the reference.
-- `nph_ndst_v2.py` is the corrected version described here. Use this for new work.
+- `ndstockwell.py` is the corrected version described here. Use this for new work. It was called `nph_ndst_v2` until 2026-11-28; "v2" below means this version. Neil Hindley agreed changes A1, C1 and D1 (2026-11-27).
 
 Python environment: `~/.venvs/gw-analysis` (numpy, scipy).
 
@@ -13,14 +13,14 @@ Python environment: `~/.venvs/gw-analysis` (numpy, scipy).
 ```python
 import sys
 sys.path.insert(0, '/u/f/cw785/Code/20261123NdstPort')
-from nph_ndst_v2 import nph_ndst_v2
+from ndstockwell import ndstockwell
 
-ST = nph_ndst_v2(IN)                                   # all defaults
-ST = nph_ndst_v2(IN, scales, point_spacing, c)         # usual call
-ST = nph_ndst_v2(IN, 1000, [13.5, 18, 3], [0.25, 0.25, 0.25])                    # 3-D guided, as gwanalyse_airs_3d
-ST = nph_ndst_v2(Tp, np.arange(1, NLev // 2 + 1), dz, 1,
+ST = ndstockwell(IN)                                   # all defaults
+ST = ndstockwell(IN, scales, point_spacing, c)         # usual call
+ST = ndstockwell(IN, 1000, [13.5, 18, 3], [0.25, 0.25, 0.25])                    # 3-D guided, as gwanalyse_airs_3d
+ST = ndstockwell(Tp, np.arange(1, NLev // 2 + 1), dz, 1,
                  'minwavelengths', 4, 'maxwavelengths', 30)                       # 1-D, as gwanalyse_limb
-ST = nph_ndst_v2(IN, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18], [0.25, 0.25], 'full')   # 2-D, all combinations
+ST = ndstockwell(IN, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18], [0.25, 0.25], 'full')   # 2-D, all combinations
 ```
 
 ## Inputs
@@ -120,10 +120,10 @@ The validation scripts themselves were throwaway. A permanent, smaller test set 
 
 | File | What it does |
 |---|---|
-| `test_nph_ndst_v2_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks of v2, as in items 4 and 5 above. Needs no data. About 40 s. |
-| `test_nph_ndst_regression.py` | (1) `nph_ndst.py` against MATLAB `nph_ndst.m` outputs (tolerances as in item 2). (2) `nph_ndst_v2.py` against its own saved outputs, bit-for-bit (set `NDST_TOLERANCE` to allow last-bit differences after a numpy/scipy update). Each part skips if its reference file is missing. About 20 s. |
+| `test_ndstockwell_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks of v2, as in items 4 and 5 above. Needs no data. About 40 s. |
+| `test_nph_ndst_regression.py` | (1) `nph_ndst.py` against MATLAB `nph_ndst.m` outputs (tolerances as in item 2). (2) `ndstockwell.py` against its own saved outputs, bit-for-bit (set `NDST_TOLERANCE` to allow last-bit differences after a numpy/scipy update). Each part skips if its reference file is missing. About 20 s. |
 | `make_nph_ndst_reference.m` | Makes `<LocalDataDir>/corwin/tests/nph_ndst_reference.mat` (15 MB) with the original MATLAB function on 114 fixed cases: 60 random synthetic 1-4-D, 25 HIRDLS and 25 SABER profiles, and 4 AIRS cases, all from 2007-01-01. |
-| `make_nph_ndst_v2_reference.py` | Makes `<LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz` (15 MB) by running v2 on the same inputs. Remake it after an intended change to v2, once the reported differences have been checked. |
+| `make_ndstockwell_reference.py` | Makes `<LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz` (old name kept) (15 MB) by running v2 on the same inputs. Remake it after an intended change to v2, once the reported differences have been checked. |
 
 Both make scripts refuse to overwrite an existing reference.
 

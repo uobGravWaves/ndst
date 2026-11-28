@@ -1,4 +1,4 @@
-"""Regression tests for nph_ndst.py (faithful port) and nph_ndst_v2.py, against saved references.
+"""Regression tests for nph_ndst.py (faithful port) and ndstockwell.py, against saved references.
 
 1. nph_ndst.py against MATLAB nph_ndst.m: every case in
        <LocalDataDir>/corwin/tests/nph_ndst_reference.mat     (made by make_nph_ndst_reference.m)
@@ -12,10 +12,10 @@
    NaN patterns and shapes must match exactly. Errors must happen in both or neither.
    A few cases are expected to fail (KnownFailures below): MATLAB's sort-based Hilbert mask
    depends on exact ties in |imag(F)|, and numpy's FFT does not tie at exactly the same
-   places (see nph_ndst_v2.md, change A1).
+   places (see ndstockwell.md, change A1).
 
-2. nph_ndst_v2.py against its own saved outputs on the same inputs:
-       <LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz  (made by make_nph_ndst_v2_reference.py)
+2. ndstockwell.py against its own saved outputs on the same inputs:
+       <LocalDataDir>/corwin/tests/nph_ndst_v2_reference.npz  (made by make_ndstockwell_reference.py; old name kept)
    Bit-for-bit by default. Results may differ in the last bits between numpy/scipy versions or
    machines; if so, set the environment variable NDST_TOLERANCE (e.g. 1e-6) to accept relative
    differences up to that size (shapes and NaN patterns must still match exactly).
@@ -31,6 +31,7 @@ Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 
 change log:
   2026/11/24 [Claude] created
+  2026/11/28 [Claude] nph_ndst_v2 renamed ndstockwell; reference file name unchanged
 """
 import os
 import sys
@@ -44,11 +45,11 @@ from cjwtools.paths import local_data_dir
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the folder holding the code
 from nph_ndst import nph_ndst          # noqa: E402
-from nph_ndst_v2 import nph_ndst_v2    # noqa: E402
+from ndstockwell import ndstockwell    # noqa: E402
 
 RefDir = Path(os.environ.get('NDST_REF_DIR', local_data_dir() / 'corwin' / 'tests'))   # NDST_REF_DIR: other location
 MatlabRef = RefDir / 'nph_ndst_reference.mat'
-V2Ref = RefDir / 'nph_ndst_v2_reference.npz'
+V2Ref = RefDir / 'nph_ndst_v2_reference.npz'   # (ndstockwell was nph_ndst_v2 until 2026-11-28)
 Skip = {'Options', 'point_spacing', 'c', 'AmplitudeBoosting', 'GuidedFourierMode'}
 Exact = {'scales', 'freqs', 'allgws', 'IN'}
 Selection = {'C', 'R', 'F1', 'F2', 'F3', 'F4'}
@@ -167,7 +168,7 @@ def test_faithful_port_matches_matlab(Case):
 # 2. v2 against its own saved outputs
 # ---------------------------------------------------------------------------------------------
 def flatten(ST):
-    """nph_ndst_v2 output dict -> {key: array}; cell (list) fields become key/0, key/1, ..."""
+    """ndstockwell output dict -> {key: array}; cell (list) fields become key/0, key/1, ..."""
     Out = {}
     for k, v in ST.items():
         if k in Skip:
@@ -192,7 +193,7 @@ def test_v2_matches_saved(Case):
     Name, IN, Args = Case[:3]
     Tol = float(os.environ.get('NDST_TOLERANCE', '0'))
     Saved = {k[len(Name) + 1:]: v for k, v in V2.items() if k.startswith(Name + '/')}
-    ST, Err = run(nph_ndst_v2, IN, Args)
+    ST, Err = run(ndstockwell, IN, Args)
     SavedErr = str(Saved.pop('_error', ''))
     assert Err == SavedErr, 'error now %r, saved %r' % (Err, SavedErr)
     if Err:
