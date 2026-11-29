@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ndst"
+version = "0.1.0"
+description = "N-dimensional Stockwell transform (S-transform) for wave analysis"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Neil P. Hindley" },
+    { name = "Nathan D. Smith" },
+    { name = "D. Andrew S. Rees" },
+    { name = "Corwin J. Wright" },
+]
+keywords = ["Stockwell transform", "S-transform", "spectral analysis", "gravity waves"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+]
+dependencies = [
+    "numpy>=1.24",
+    # scipy.fft keeps float32 (numpy.fft upcasts); scipy.io reads the MATLAB references
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/uobGravWaves/ndst"
+Issues = "https://github.com/uobGravWaves/ndst/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ndst"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+# first-party modules for import sorting: the package and the test-only faithful port
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, N pep8-naming (as uobGravWaves/atmosgw-curate)
+select = ["E", "W", "F", "I", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+# the faithful port is a test-only stand-in for MATLAB nph_ndst.m and keeps its
+# MATLAB names and layout so it can be compared with it line by line
+"tests/nph_ndst.py" = ["N", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# run from the source tree without installing (src) and find the faithful port (tests)
+pythonpath = ["src", "tests"]
