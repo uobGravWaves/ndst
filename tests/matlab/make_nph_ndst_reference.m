@@ -6,7 +6,7 @@
 %inputs and saves inputs, call arguments and outputs to
 %   <LocalDataDir>/corwin/tests/nph_ndst_reference.mat
 %which test_nph_ndst_regression.py uses to check the faithful Python port nph_ndst.py,
-%and make_ndstockwell_reference.py uses as the input set for the v2 reference.
+%and make_ndst_reference.py uses as the input set for the v2 reference.
 %
 %Cases (Cases{i}, one struct each):
 %   synth_*   60 random 1-4-D synthetic cases, fixed seed: wave packets + noise + offset;
@@ -32,13 +32,13 @@
 %   run('<full path>/make_nph_ndst_reference.m')
 %It refuses to overwrite an existing reference file: rename or delete the old one first.
 %After making a new MATLAB reference, also remake the v2 reference
-%(make_ndstockwell_reference.py), since it uses these inputs.
+%(make_ndst_reference.py), since it uses these inputs.
 %
 %Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 %
 %change log:
 %  2026/11/24 [Claude] created
-%  2026/11/28 [Claude] comments: nph_ndst_v2 renamed ndstockwell
+%  2026/11/28 [Claude] comments: nph_ndst_v2 renamed ndst
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

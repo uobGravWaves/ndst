@@ -3,15 +3,19 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ndstockwell"
+name = "ndst"
 version = "0.1.0"
 description = "N-dimensional Stockwell transform (S-transform) for wave analysis"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-# DRAFT: authors to be agreed with N. P. Hindley (see CITATION.cff)
-authors = [{ name = "Neil P. Hindley" }, { name = "Corwin J. Wright" }]
+authors = [
+    { name = "Neil P. Hindley" },
+    { name = "Nathan D. Smith" },
+    { name = "D. Andrew S. Rees" },
+    { name = "Corwin J. Wright" },
+]
 keywords = ["Stockwell transform", "S-transform", "spectral analysis", "gravity waves"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -29,11 +33,11 @@ dependencies = [
 dev = ["pytest", "ruff"]
 
 [project.urls]
-Repository = "https://github.com/uobGravWaves/ndstockwell"
-Issues = "https://github.com/uobGravWaves/ndstockwell/issues"
+Repository = "https://github.com/uobGravWaves/ndst"
+Issues = "https://github.com/uobGravWaves/ndst/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ndstockwell"]
+packages = ["src/ndst"]
 
 [tool.ruff]
 line-length = 88

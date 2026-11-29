@@ -7,16 +7,16 @@ doi:10.5194/acp-17-8553-2017; 3-D generalised to N dimensions, Sect. 4). The Hil
 mask v2, the HA/HR outputs, Hilbert boosting and guided Fourier mode are later
 developments in nph_ndst.m and are not described in either paper.
 
-The function, its arguments and its outputs are documented in ndstockwell.ndstockwell.
+The function, its arguments and its outputs are documented in ndst.ndst.
 
 History:
   2026/11/23 [Claude] nph_ndst.py: faithful port of nph_ndst.m (file dated
              2023/04/22), MATLAB quirks kept (now tests/nph_ndst.py).
   2026/11/24 [Claude] nph_ndst_v2.py: fixes below (agreed with C. J. Wright, options
              A1 B1 C1 D1 E1 F1).
-  2026/11/28 [Claude] renamed nph_ndst_v2 -> ndstockwell (file and function;
+  2026/11/28 [Claude] renamed nph_ndst_v2 -> ndst (file and function;
              N. P. Hindley agreed A1, C1, D1 on 2026-11-27).
-  2026/11/28 [Claude] moved to src/ndstockwell/_core.py; PEP 8 names (outputs
+  2026/11/28 [Claude] moved to src/ndst/_core.py; PEP 8 names (outputs
              bit-identical, output keys unchanged); first argument IN -> data.
 
 CHANGES FROM nph_ndst.m / nph_ndst.py
@@ -93,11 +93,11 @@ import numpy as np
 import scipy.fft
 
 
-def ndstockwell(data, *varargin):
+def ndst(data, *varargin):
     """N-D Stockwell transform. Same argument order as MATLAB nph_ndst.m:
 
-        st = ndstockwell(data)
-        st = ndstockwell(data, scales, point_spacing, c, *options)
+        st = ndst(data)
+        st = ndst(data, scales, point_spacing, c, *options)
 
     data          : N-D numpy array (N >= 1 non-singleton dimensions). Singleton
                     dimensions are squeezed out, as in MATLAB. 1-D input is treated as
@@ -150,7 +150,7 @@ def ndstockwell(data, *varargin):
       st['Options']     list of the option strings (only if any were given)
 
     Changes from nph_ndst.m and notes on the port: see the module docstring
-    (ndstockwell._core) and docs/validation.md.
+    (ndst._core) and docs/validation.md.
     """
 
     data = np.squeeze(np.asarray(data))

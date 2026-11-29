@@ -1,4 +1,4 @@
-"""Regression tests for nph_ndst.py (faithful port) and ndstockwell, against saved
+"""Regression tests for nph_ndst.py (faithful port) and ndst, against saved
 references.
 
 1. nph_ndst.py against MATLAB nph_ndst.m: every case in
@@ -16,8 +16,8 @@ references.
    mask depends on exact ties in |imag(F)|, and numpy's FFT does not tie at exactly the
    same places (see docs/validation.md, change A1).
 
-2. ndstockwell against its own saved outputs on the same inputs:
-       <NDST_REF_DIR>/ndstockwell_reference.npz  (made by make_ndstockwell_reference.py)
+2. ndst against its own saved outputs on the same inputs:
+       <NDST_REF_DIR>/ndst_reference.npz  (made by make_ndst_reference.py)
    Bit-for-bit by default. Results may differ in the last bits between numpy/scipy
    versions or machines; if so, set the environment variable NDST_TOLERANCE (e.g. 1e-6)
    to accept relative differences up to that size (shapes and NaN patterns must still
@@ -35,9 +35,9 @@ Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 
 change log:
   2026/11/24 [Claude] created
-  2026/11/28 [Claude] nph_ndst_v2 renamed ndstockwell; reference file name unchanged
+  2026/11/28 [Claude] nph_ndst_v2 renamed ndst; reference file name unchanged
   2026/11/28 [Claude] PEP 8 names; references found through NDST_REF_DIR only;
-                      reference renamed ndstockwell_reference.npz
+                      reference renamed ndst_reference.npz
 """
 
 import os
@@ -48,13 +48,13 @@ import numpy as np
 import pytest
 import scipy.io
 
-from ndstockwell import ndstockwell
+from ndst import ndst
 from nph_ndst import nph_ndst
 
 _REF_DIR = os.environ.get("NDST_REF_DIR")
 REF_DIR = Path(_REF_DIR) if _REF_DIR else None
 MATLAB_REF = REF_DIR / "nph_ndst_reference.mat" if REF_DIR else None
-NDST_REF = REF_DIR / "ndstockwell_reference.npz" if REF_DIR else None
+NDST_REF = REF_DIR / "ndst_reference.npz" if REF_DIR else None
 SKIP = {"Options", "point_spacing", "c", "AmplitudeBoosting", "GuidedFourierMode"}
 EXACT = {"scales", "freqs", "allgws", "IN"}
 SELECTION = {"C", "R", "F1", "F2", "F3", "F4"}
@@ -63,7 +63,7 @@ SELECTION = {"C", "R", "F1", "F2", "F3", "F4"}
 _TIE = (
     "MATLAB's single spectrum has imag exactly 0 at the pair (45,45)/(45,90) "
     "(0-based), numpy's does not, so MATLAB's imag==0 tests treat that pair as "
-    "self-paired (allgws and mask); fixed by A1 in ndstockwell"
+    "self-paired (allgws and mask); fixed by A1 in ndst"
 )
 KNOWN_FAILURES = {"airs_g001_2d": _TIE, "airs_g001_2dfull": _TIE}
 
@@ -196,10 +196,10 @@ def test_faithful_port_matches_matlab(case):
 
 
 # ---------------------------------------------------------------------------------
-# 2. ndstockwell against its own saved outputs
+# 2. ndst against its own saved outputs
 # ---------------------------------------------------------------------------------
 def flatten(st):
-    """ndstockwell output dict -> {key: array}; cell (list) fields become key/0,
+    """ndst output dict -> {key: array}; cell (list) fields become key/0,
     key/1, ..."""
     out = {}
     for k, v in st.items():
@@ -224,12 +224,12 @@ if NDST_REF is not None and NDST_REF.exists():
     reason=("reference %s not found" % NDST_REF) if REF_DIR else _NO_DIR,
 )
 @pytest.mark.parametrize("case", CASES, ids=[c[0] for c in CASES])
-def test_ndstockwell_matches_saved(case):
+def test_ndst_matches_saved(case):
     name, data, args = case[:3]
     tol = float(os.environ.get("NDST_TOLERANCE", "0"))
     prefix = name + "/"
     saved = {k[len(prefix) :]: v for k, v in SAVED.items() if k.startswith(prefix)}
-    st, err = run(ndstockwell, data, args)
+    st, err = run(ndst, data, args)
     saved_err = str(saved.pop("_error", ""))
     assert err == saved_err, "error now %r, saved %r" % (err, saved_err)
     if err:

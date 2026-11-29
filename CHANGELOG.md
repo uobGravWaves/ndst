@@ -9,3 +9,5 @@ All notable changes to this package. Versions follow semantic versioning.
   (E1), any number of dimensions (G); see `docs/validation.md`. [Claude]
 - Renamed from `nph_ndst_v2`; the first argument is called `data` (was `IN`); output
   keys unchanged. Outputs bit-identical to the 2026-11-24 version. [Claude]
+- Package and function named `ndst`; authors, citation (Hindley et al., 2019) and
+  licence agreed with N. P. Hindley. [Claude]

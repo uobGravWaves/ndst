@@ -1,25 +1,25 @@
-"""Save ndstockwell outputs on the MATLAB reference inputs, for
+"""Save ndst outputs on the MATLAB reference inputs, for
 test_nph_ndst_regression.py.
 
 Reads the inputs and call arguments of every case in
     <NDST_REF_DIR>/nph_ndst_reference.mat  (made by matlab/make_nph_ndst_reference.m)
-runs ndstockwell on each, and saves every output field to
-    <NDST_REF_DIR>/ndstockwell_reference.npz
+runs ndst on each, and saves every output field to
+    <NDST_REF_DIR>/ndst_reference.npz
 Keys are '<case name>/<field>' ('<case name>/<field>/<i>' for cell-format fields, and
 '<case name>/_error' if the call failed), plus '_info' (date, machine, numpy/scipy
 versions). No pickling, so it loads with np.load(..., allow_pickle=False).
 
-Run after an intended change to ndstockwell, once the differences reported by the
+Run after an intended change to ndst, once the differences reported by the
 regression test have been checked:
-    NDST_REF_DIR=<folder> python tests/make_ndstockwell_reference.py
+    NDST_REF_DIR=<folder> python tests/make_ndst_reference.py
 It refuses to overwrite an existing reference file: rename or delete the old one first.
 
 Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 
 change log:
   2026/11/24 [Claude] created
-  2026/11/28 [Claude] nph_ndst_v2 renamed ndstockwell; reference file name unchanged
-  2026/11/28 [Claude] PEP 8 names; NDST_REF_DIR required; ndstockwell_reference.npz
+  2026/11/28 [Claude] nph_ndst_v2 renamed ndst; reference file name unchanged
+  2026/11/28 [Claude] PEP 8 names; NDST_REF_DIR required; ndst_reference.npz
 """
 
 import os
@@ -47,7 +47,7 @@ if t.NDST_REF.exists():
 
 out = {}
 for name, data, args, _, _ in t.CASES:
-    st, err = t.run(t.ndstockwell, data, args)
+    st, err = t.run(t.ndst, data, args)
     if err:
         out[name + "/_error"] = np.array(err)
         continue

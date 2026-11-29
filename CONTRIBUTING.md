@@ -1,7 +1,7 @@
-# Contributing to ndstockwell
+# Contributing to ndst
 
 ## Layout
-- The package is `src/ndstockwell/`; the transform is in `_core.py` and is exported
+- The package is `src/ndst/`; the transform is in `_core.py` and is exported
   from `__init__.py`.
 - `tests/` holds the tests, the faithful port of MATLAB `nph_ndst.m`
   (`tests/nph_ndst.py`, test-only) and the scripts that make the reference outputs
@@ -23,7 +23,7 @@
   the code can still be compared with `nph_ndst.m`.
 - After an intended change, check the differences reported by
   `tests/test_nph_ndst_regression.py`, then remake the reference with
-  `tests/make_ndstockwell_reference.py`.
+  `tests/make_ndst_reference.py`.
 - Common MATLAB porting traps: MATLAB is column-major (`order="F"`); MATLAB `'` is
   a conjugating transpose; `sort` is stable in MATLAB (`kind="stable"`); float32
   can flip `argmax` ties; never test floats for exact equality unless the test is

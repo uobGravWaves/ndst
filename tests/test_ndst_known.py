@@ -1,4 +1,4 @@
-"""Known-answer and N-D tests for ndstockwell. Needs no data files.
+"""Known-answer and N-D tests for ndst. Needs no data files.
 
 1. Hilbert mask (A1): each (k, -k) pair gets one 2 and one 0, self-paired coefficients
    1; the 1-D mask equals scipy.signal.hilbert's; Re(analytic signal) returns the
@@ -11,9 +11,9 @@
 4. Optional arguments and option-string positions (E1) give the same results as full
    calls.
 5. N-D (G): an independent brute-force implementation (explicit -k search for the
-   mask, one Gaussian over all dimensions, numpy.fft) agrees with ndstockwell in 2-D to
+   mask, one Gaussian over all dimensions, numpy.fft) agrees with ndst in 2-D to
    6-D for N x M, guided and cell scales, boosting, 'full', wavelength limits and
-   float32 input. In 2-4-D, ndstockwell also agrees with MATLAB (validation of
+   float32 input. In 2-4-D, ndst also agrees with MATLAB (validation of
    2026-11-24, see docs/validation.md), which checks the brute-force reference itself.
 6. 5-D known answers: a periodic plane wave gives HA = A = amplitude, HR = input and
    the true frequencies; two separated wave packets are each recovered at their centre.
@@ -24,13 +24,13 @@ precision (round-off ~1e-7). C and F1..FN take the value of the strongest voice,
 they may differ at near-tie points; those are allowed only where A agrees to 1e-5.
 
 Run (about 1 minute), from the repository folder:
-    pytest tests/test_ndstockwell_known.py
+    pytest tests/test_ndst_known.py
 
 Corwin Wright, c.wright@bath.ac.uk, and Claude, 2026/11/24
 
 change log:
   2026/11/24 [Claude] created, from the v2 validation scripts
-  2026/11/28 [Claude] nph_ndst_v2 renamed ndstockwell
+  2026/11/28 [Claude] nph_ndst_v2 renamed ndst
   2026/11/28 [Claude] PEP 8 names; imports the installed or src package
 """
 
@@ -41,7 +41,7 @@ import numpy as np
 import pytest
 import scipy.signal
 
-from ndstockwell import ndstockwell, nph_hilbertmask
+from ndst import ndst, nph_hilbertmask
 
 pytestmark = pytest.mark.filterwarnings("ignore")
 MASK_SHAPES = [
@@ -96,7 +96,7 @@ def test_mask_1d_equals_scipy_hilbert(n):
 def test_1d_cosine_amplitude_and_phase_sign():
     n, k0, amp = 256, 16, 2.0
     data = amp * np.cos(2 * np.pi * k0 * np.arange(n) / n + 0.3)
-    st = ndstockwell(data, np.arange(1, 40), 1.0, 1.0)
+    st = ndst(data, np.arange(1, 40), 1.0, 1.0)
     i_s = int(np.argmax(np.abs(st["ST"][:, n // 2])))
     assert st["freqs"][0, i_s] == pytest.approx(k0 / n)
     phase = np.unwrap(np.angle(st["ST"][i_s, 64:192]))
@@ -112,13 +112,13 @@ def test_1d_tied_coefficients_give_true_envelope():
     x = np.arange(n)
     data = np.sin(2 * np.pi * 10 * x / n) + np.sin(2 * np.pi * 13 * x / n)
     true_env = np.abs(scipy.signal.hilbert(data))
-    st = ndstockwell(data, np.arange(1, 40), 1.0, 1.0, "noboost")
+    st = ndst(data, np.arange(1, 40), 1.0, 1.0, "noboost")
     assert np.max(np.abs(st["HA"][0] - true_env)) / np.max(true_env) < 1e-5
 
 
 def test_1d_boost_on_by_default():
     data = np.random.default_rng(2).standard_normal(100)
-    assert ndstockwell(data, np.arange(1, 20), 1, 1)["AmplitudeBoosting"] == 1
+    assert ndst(data, np.arange(1, 20), 1, 1)["AmplitudeBoosting"] == 1
 
 
 # ---------------------------------------------------------------------------------
@@ -131,7 +131,7 @@ def grid2(n1=64, n2=48):
 def test_2d_symmetric_plane_wave():
     x1, x2 = grid2()
     data = 3.0 * np.cos(2 * np.pi * (5 * x1 / 64 + 4 * x2 / 48))  # real, even spectrum
-    st = ndstockwell(data, [np.arange(-10, 11), np.arange(1, 11)], [1, 1], [0.25, 0.25])
+    st = ndst(data, [np.arange(-10, 11), np.arange(1, 11)], [1, 1], [0.25, 0.25])
     assert np.max(np.abs(st["HA"] - 3)) < 1e-4
 
 
@@ -140,7 +140,7 @@ def test_2d_guided_equal_amplitude_pairs():
     data = np.cos(2 * np.pi * (5 * x1 / 64 + 4 * x2 / 48)) + np.cos(
         2 * np.pi * (-7 * x1 / 64 + 9 * x2 / 48)
     )
-    st = ndstockwell(data, 2, [1, 1], [0.25, 0.25])
+    st = ndst(data, 2, [1, 1], [0.25, 0.25])
     picked = {tuple(abs(int(v)) for v in col) for col in st["scales"].T}
     assert picked == {(5, 4), (7, 9)}
 
@@ -165,29 +165,29 @@ def ins():
 
 def test_e1_defaults(ins):
     in1, in2, in3 = ins
-    full_2d = ndstockwell(
+    full_2d = ndst(
         in2, [np.arange(-15, 16), np.arange(1, 16)], [1, 1], [0.25, 0.25]
     )
-    assert same(ndstockwell(in2), full_2d)
-    assert same(ndstockwell(in1), ndstockwell(in1, [np.arange(1, 16)], [1], [0.25]))
-    assert ndstockwell(in3, 20)["C"].shape == in3.shape
+    assert same(ndst(in2), full_2d)
+    assert same(ndst(in1), ndst(in1, [np.arange(1, 16)], [1], [0.25]))
+    assert ndst(in3, 20)["C"].shape == in3.shape
 
 
 def test_e1_partial_arguments(ins):
     in2 = ins[1]
-    assert same(ndstockwell(in2, 50), ndstockwell(in2, 50, [1, 1], [0.25, 0.25]))
+    assert same(ndst(in2, 50), ndst(in2, 50, [1, 1], [0.25, 0.25]))
     assert same(
-        ndstockwell(in2, 50, [2, 3]), ndstockwell(in2, 50, [2, 3], [0.25, 0.25])
+        ndst(in2, 50, [2, 3]), ndst(in2, 50, [2, 3], [0.25, 0.25])
     )
 
 
 def test_e1_option_positions(ins):
     in2 = ins[1]
     assert same(
-        ndstockwell(in2, 50, "maxwavelengths", [20, 20]),
-        ndstockwell(in2, 50, [1, 1], [0.25, 0.25], "maxwavelengths", [20, 20]),
+        ndst(in2, 50, "maxwavelengths", [20, 20]),
+        ndst(in2, 50, [1, 1], [0.25, 0.25], "maxwavelengths", [20, 20]),
     )
-    assert same(ndstockwell(in2, "noboost", 50), ndstockwell(in2, 50, "noboost"))
+    assert same(ndst(in2, "noboost", 50), ndst(in2, 50, "noboost"))
 
 
 # ---------------------------------------------------------------------------------
@@ -213,7 +213,7 @@ def brute_mask(shape):
 
 def brute_st(data, scales, ps, c, boost=True, min_wl=None, max_wl=None):
     """scales: N x M array of scale combinations, or int (guided). Returns a dict like
-    ndstockwell."""
+    ndst."""
     data = np.asarray(data, float if data.dtype != np.float32 else np.float32)
     shape = data.shape
     n_dims = len(shape)
@@ -357,7 +357,7 @@ def fields(n_dims, *extra):
 def test_nd_vector_scales_noboost_full(nd_case):
     shape, data, ps, c, sc = nd_case
     assert_close(
-        ndstockwell(data, sc, ps, c, "noboost", "full"),
+        ndst(data, sc, ps, c, "noboost", "full"),
         brute_st(data, sc, ps, c, boost=False),
         fields(len(shape), "ST"),
     )
@@ -366,7 +366,7 @@ def test_nd_vector_scales_noboost_full(nd_case):
 def test_nd_vector_scales_boost(nd_case):
     shape, data, ps, c, sc = nd_case
     assert_close(
-        ndstockwell(data, sc, ps, c),
+        ndst(data, sc, ps, c),
         brute_st(data, sc, ps, c),
         fields(len(shape), "BoostFactor"),
     )
@@ -374,7 +374,7 @@ def test_nd_vector_scales_boost(nd_case):
 
 def test_nd_guided(nd_case):
     shape, data, ps, c, _ = nd_case
-    p = ndstockwell(data, 30, ps, c)
+    p = ndst(data, 30, ps, c)
     b = brute_st(data, 30, ps, c)
     assert np.array_equal(p["scales"], b["scales"])
     assert_close(p, b, fields(len(shape), "BoostFactor"))
@@ -385,7 +385,7 @@ def test_nd_guided_wavelength_limits(nd_case):
     lengths = np.array(shape) * ps
     min_wl = 0.2 * lengths  # keeps |s| in [2, 5]; may leave none
     max_wl = 0.7 * lengths
-    p = ndstockwell(
+    p = ndst(
         data, 30, ps, c, "noboost", "minwavelengths", min_wl, "maxwavelengths", max_wl
     )
     b = brute_st(data, 30, ps, c, boost=False, min_wl=min_wl, max_wl=max_wl)
@@ -405,7 +405,7 @@ def test_5d_cell_scales():
         np.array([1, 2]),
         np.array([1, 2]),
     ]
-    p = ndstockwell(data, cell, ps, c, "full")
+    p = ndst(data, cell, ps, c, "full")
     assert p["ST"].shape == shape + (3, 2, 2, 2, 2)
     p["ST"] = p["ST"].reshape(shape + (-1,), order="F")
     grids = np.meshgrid(*[np.sort(v) for v in cell], indexing="ij")
@@ -421,7 +421,7 @@ def test_5d_float32_input():
     ps = np.ones(5)
     c = 0.25 * np.ones(5)
     assert_close(
-        ndstockwell(data, sc, ps, c),
+        ndst(data, sc, ps, c),
         brute_st(data, sc, ps, c),
         fields(5, "BoostFactor"),
     )
@@ -439,11 +439,11 @@ def test_5d_plane_wave():
         2 * np.pi * sum(k_vec[d] * xs[d] / shape[d] for d in range(5)) + 0.7
     )
     k_col = k_vec.reshape(5, 1).astype(float)
-    p = ndstockwell(data, k_col, ps, 0.25 * np.ones(5), "noboost")
+    p = ndst(data, k_col, ps, 0.25 * np.ones(5), "noboost")
     assert np.max(np.abs(p["HA"] - 2.5)) < 1e-5
     assert np.max(np.abs(p["A"] - 2.5)) < 1e-5
     assert np.max(np.abs(p["HR"] - data)) < 1e-5
-    pg = ndstockwell(data, 5, ps, 0.25 * np.ones(5), "noboost")
+    pg = ndst(data, 5, ps, 0.25 * np.ones(5), "noboost")
     assert np.array_equal(pg["scales"][:, 0], k_vec), "guided mode should pick the wave"
     true_f = k_vec / (np.array(shape) * ps)
     assert all(
@@ -468,7 +468,7 @@ def test_5d_two_packets():
     data = 2.0 * env(cen_a) * wave(k_a) + 1.0 * env(cen_b) * wave(k_b)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        p = ndstockwell(data, 60, np.ones(5), 0.25 * np.ones(5))
+        p = ndst(data, 60, np.ones(5), 0.25 * np.ones(5))
     for cen, k_vec in ((cen_a, k_a), (cen_b, k_b)):
         got = np.array([p["F%d" % (d + 1)][cen] * shape[d] for d in range(5)])
         assert np.allclose(got, k_vec) or np.allclose(got, -k_vec), (

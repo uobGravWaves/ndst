@@ -1,21 +1,21 @@
-# Using ndstockwell
+# Using ndst
 
-The function's own docstring (`help(ndstockwell)`) is the reference; this page adds
+The function's own docstring (`help(ndst)`) is the reference; this page adds
 detail and examples.
 
 ## Usage
 
 ```python
 import numpy as np
-from ndstockwell import ndstockwell
+from ndst import ndst
 
-st = ndstockwell(data)                                   # all defaults
-st = ndstockwell(data, scales, point_spacing, c)         # usual call
-st = ndstockwell(data, 1000, [13.5, 18, 3], [0.25, 0.25, 0.25])  # 3-D guided, as gwanalyse_airs_3d
-st = ndstockwell(tp, np.arange(1, n_lev // 2 + 1), dz, 1,
-                 "minwavelengths", 4, "maxwavelengths", 30)      # 1-D, as gwanalyse_limb
-st = ndstockwell(data, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18],
-                 [0.25, 0.25], "full")                           # 2-D, all combinations
+st = ndst(data)                                   # all defaults
+st = ndst(data, scales, point_spacing, c)         # usual call
+st = ndst(data, 1000, [13.5, 18, 3], [0.25, 0.25, 0.25])  # 3-D guided, as gwanalyse_airs_3d
+st = ndst(tp, np.arange(1, n_lev // 2 + 1), dz, 1,
+          "minwavelengths", 4, "maxwavelengths", 30)      # 1-D, as gwanalyse_limb
+st = ndst(data, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18],
+          [0.25, 0.25], "full")                           # 2-D, all combinations
 ```
 
 ## Inputs

@@ -1,8 +1,8 @@
 # Changes from MATLAB and validation
 
-`ndstockwell` is a corrected Python version of N. P. Hindley's MATLAB `nph_ndst.m`
+`ndst` is a corrected Python version of N. P. Hindley's MATLAB `nph_ndst.m`
 (file dated 2023/04/22). The faithful port `tests/nph_ndst.py` reproduces the MATLAB
-function, quirks included, and is kept only as a test reference. `ndstockwell` was
+function, quirks included, and is kept only as a test reference. `ndst` was
 called `nph_ndst_v2` until 2026-11-28; "v2" below means this version, "v1" the
 original. N. P. Hindley agreed changes A1, C1 and D1 (2026-11-27).
 
@@ -98,7 +98,7 @@ of none, and `HA` is 0 rather than NaN.
 The validation scripts were not kept in the repository. A permanent, smaller test set
 is kept in `tests/` (see below).
 
-**2026-11-28, packaging:** the move to `src/ndstockwell/`, the PEP 8 renaming of the
+**2026-11-28, packaging:** the move to `src/ndst/`, the PEP 8 renaming of the
 code and tests, and the reference rename left every output bit-identical: the
 reference remade with the moved code equals the 2026-11-24 one in all 1,445 arrays,
 and the renamed code reproduces it exactly (114 cases, zero tolerance).
@@ -107,11 +107,11 @@ and the renamed code reproduces it exactly (114 cases, zero tolerance).
 
 | File | What it does |
 |---|---|
-| `test_ndstockwell_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks, as in items 4 and 5 above. Needs no data. About 40 s. |
-| `test_nph_ndst_regression.py` | (1) The faithful port against MATLAB `nph_ndst.m` outputs (tolerances as in item 2). (2) `ndstockwell` against its own saved outputs, bit-for-bit (set `NDST_TOLERANCE` to allow last-bit differences after a numpy/scipy update). Each part skips if its reference file is missing. About 20 s. |
+| `test_ndst_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks, as in items 4 and 5 above. Needs no data. About 40 s. |
+| `test_nph_ndst_regression.py` | (1) The faithful port against MATLAB `nph_ndst.m` outputs (tolerances as in item 2). (2) `ndst` against its own saved outputs, bit-for-bit (set `NDST_TOLERANCE` to allow last-bit differences after a numpy/scipy update). Each part skips if its reference file is missing. About 20 s. |
 | `nph_ndst.py` | The faithful port of `nph_ndst.m` (MATLAB names and layout kept, for line-by-line comparison), used by the regression test. |
 | `matlab/make_nph_ndst_reference.m` | Makes `nph_ndst_reference.mat` (15 MB) with the original MATLAB function on 114 fixed cases: 60 random synthetic 1-4-D, 25 HIRDLS and 25 SABER profiles, and 4 AIRS cases, all from 2007-01-01. |
-| `make_ndstockwell_reference.py` | Makes `ndstockwell_reference.npz` (15 MB) by running `ndstockwell` on the same inputs. Remake it after an intended change, once the reported differences have been checked. |
+| `make_ndst_reference.py` | Makes `ndst_reference.npz` (15 MB) by running `ndst` on the same inputs. Remake it after an intended change, once the reported differences have been checked. |
 
 The reference files are not in the repository. Set the environment variable
 `NDST_REF_DIR` to the folder holding them; without it the regression tests skip (a
