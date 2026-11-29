@@ -74,6 +74,12 @@ The 2-D and 3-D transforms were first described in:
   technique: AIRS/Aqua measurements over the Southern Andes and Drake Passage,
   Atmos. Chem. Phys., 17, 8553-8575, https://doi.org/10.5194/acp-17-8553-2017
 
+The S-transform itself:
+
+- Stockwell, R. G., Mansinha, L. and Lowe, R. P. (1996): Localization of the complex
+  spectrum: the S transform, IEEE Trans. Signal Process., 44, 998-1001,
+  https://doi.org/10.1109/78.492555
+
 Please also cite this software (see [CITATION.cff](CITATION.cff)).
 
 Authors: Neil P. Hindley, Nathan D. Smith, D. Andrew S. Rees and Corwin J. Wright.
