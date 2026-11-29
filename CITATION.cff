@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the paper below (and the papers listed under references, which first described the 2-D and 3-D transforms) and this software."
+message: "If you use this software, please cite the paper below (and the papers listed under references: the 2-D and 3-D transforms and the S-transform itself) and this software."
 title: "ndst: N-dimensional Stockwell transform"
 type: software
 authors:
@@ -89,3 +89,19 @@ references:
     end: 8575
     year: 2017
     doi: "10.5194/acp-17-8553-2017"
+  - type: article
+    title: "Localization of the complex spectrum: the S transform"
+    authors:
+      - family-names: Stockwell
+        given-names: R. G.
+      - family-names: Mansinha
+        given-names: L.
+      - family-names: Lowe
+        given-names: R. P.
+    journal: "IEEE Transactions on Signal Processing"
+    volume: 44
+    issue: 4
+    start: 998
+    end: 1001
+    year: 1996
+    doi: "10.1109/78.492555"
