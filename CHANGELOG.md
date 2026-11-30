@@ -11,3 +11,6 @@ All notable changes to this package. Versions follow semantic versioning.
   keys unchanged. Outputs bit-identical to the 2026-11-24 version. [Claude]
 - Package and function named `ndst`; authors, citation (Hindley et al., 2019) and
   licence agreed with N. P. Hindley. [Claude]
+- New `guided_fourier_scales`: guided Fourier mode's choice of scales as a function of
+  its own, for passing to `ndst` as explicit scales (e.g. in batches). `ndst` outputs
+  unchanged. [Claude]

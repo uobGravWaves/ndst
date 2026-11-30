@@ -41,7 +41,7 @@ import numpy as np
 import pytest
 import scipy.signal
 
-from ndst import ndst, nph_hilbertmask
+from ndst import guided_fourier_scales, ndst, nph_hilbertmask
 
 pytestmark = pytest.mark.filterwarnings("ignore")
 MASK_SHAPES = [
@@ -390,6 +390,52 @@ def test_nd_guided_wavelength_limits(nd_case):
     )
     b = brute_st(data, 30, ps, c, boost=False, min_wl=min_wl, max_wl=max_wl)
     assert np.array_equal(p["scales"], b["scales"])
+
+
+def test_guided_fourier_scales(nd_case):
+    """The selection step on its own gives the scales guided mode uses (exactly), and
+    passing them back as explicit scales gives the same transform."""
+    shape, data, ps, c, _ = nd_case
+    lengths = np.array(shape) * ps
+    p = ndst(data, 30, ps, c, "noboost", "full")
+    sc, wl = guided_fourier_scales(data, 30, ps)
+    assert np.array_equal(sc, p["scales"])
+    assert np.array_equal(wl, lengths[:, None] / sc)
+    # the same voices given explicitly: to round-off (guided mode removes the mean
+    # twice), tolerance as assert_close
+    q = ndst(data, sc, ps, c, "noboost", "full")
+    assert_close(q, p, fields(len(shape), "ST"))
+    # in two batches of voices: each voice is computed on its own, so bit-identical
+    q1 = ndst(data, sc[:, :12], ps, c, "noboost", "full")
+    q2 = ndst(data, sc[:, 12:], ps, c, "noboost", "full")
+    assert np.array_equal(np.concatenate([q1["ST"], q2["ST"]], axis=-1), q["ST"])
+    # None: every candidate, in the same order, without a warning
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        every, _ = guided_fourier_scales(data, None, ps)
+    assert every.shape[1] >= 30 and np.array_equal(every[:, :30], sc)
+    assert not np.any(every == 0)
+    # wavelength limits and 'nozeromean', against ndst
+    min_wl = 0.2 * lengths
+    max_wl = 0.7 * lengths
+    p = ndst(
+        data, 30, ps, c, "noboost", "minwavelengths", min_wl, "maxwavelengths", max_wl
+    )
+    sc, _ = guided_fourier_scales(data, 30, ps, min_wl, max_wl)
+    assert np.array_equal(sc, p["scales"])
+    p = ndst(data, 30, ps, c, "noboost", "nozeromean")
+    sc, _ = guided_fourier_scales(data, 30, ps, zero_mean=False)
+    assert np.array_equal(sc, p["scales"])
+
+
+def test_guided_fourier_scales_errors():
+    with pytest.raises(ValueError):
+        guided_fourier_scales(np.arange(16.0), 3)  # 1-D
+    with pytest.raises(ValueError):
+        guided_fourier_scales(np.zeros((8, 6)), 3, [1.0, 2.0, 3.0])
+    with pytest.warns(UserWarning, match="Too many"):
+        sc, _ = guided_fourier_scales(np.random.default_rng(0).random((8, 6)), 1000)
+    assert sc.shape[0] == 2 and 0 < sc.shape[1] < 1000
 
 
 def test_5d_cell_scales():

@@ -65,5 +65,29 @@ with ties broken on the earlier dimensions. A plane wave cos(k·x) then gives a 
 of about A·exp(+i k·x), whose phase increases along x in the direction of the
 positive frequencies in `freqs`.
 
+## Choosing the voices separately
+
+`guided_fourier_scales` is the selection step of guided Fourier mode on its own. It
+returns the scale combinations `ndst(data, M, ...)` would analyse, strongest first, as
+an N x M array that `ndst` accepts as `scales`:
+
+```python
+from ndst import guided_fourier_scales, ndst
+
+scales, wavelengths = guided_fourier_scales(data, 1000, [13.5, 18, 3])
+st = ndst(data, scales, [13.5, 18, 3], [0.25, 0.25, 0.25])       # as ndst(data, 1000, ...)
+part = ndst(data, scales[:, :100], [13.5, 18, 3], [0.25, 0.25, 0.25],
+            "full", "noboost")                                   # one batch of voices
+```
+
+Arguments: `data`, `nfreqs` (M; `None` for every candidate), `point_spacing`,
+`min_wavelengths`, `max_wavelengths` (as the `ndst` options) and `zero_mean` (`False`
+matches `'nozeromean'`). Not available for 1-D. The scales are exactly those of guided
+mode; the transform then agrees with guided mode to round-off, not bit for bit (guided
+mode removes the mean twice). With `'full'`, each voice in `ST` does not depend on
+which other voices are in the call, so batches can be joined. `C`, `A`, the `F` fields,
+`HA`, `HR` and boosting do depend on the whole set of voices: use `'noboost'` and pick
+the largest voice yourself when working in batches.
+
 Edge case: for all-zero input, guided mode returns M zero-amplitude scales (MATLAB:
 none), and `HA` is 0 rather than NaN.
