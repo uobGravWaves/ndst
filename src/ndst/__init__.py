@@ -7,6 +7,6 @@ N. P. Hindley's MATLAB ``nph_ndst.m``; ``docs/validation.md`` lists the changes 
 the checks against MATLAB.
 """
 
-from ndst._core import ndst, nph_hilbertmask
+from ndst._core import guided_fourier_scales, ndst, nph_hilbertmask
 
-__all__ = ["ndst", "nph_hilbertmask"]
+__all__ = ["guided_fourier_scales", "ndst", "nph_hilbertmask"]

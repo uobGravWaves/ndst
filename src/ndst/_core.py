@@ -294,56 +294,13 @@ def ndst(data, *varargin):
         if zeromeanflag:
             data = data - np.mean(data)
 
-        spec = hermitian_fftn(data)
-        # A1: one candidate per conjugate pair, the member with the lower MATLAB linear
-        # index (= the member the old sort put first when |F(k)| == |F(-k)| exactly);
-        # self-paired coefficients (zero frequency, Nyquist) are not candidates.
-        ab = np.abs(spec).ravel(order='F')  # MATLAB linear (column-major) order
-        cand = np.flatnonzero(nph_hilbertmask(spec.shape).ravel(order='F') == 2)
-        # sort by absolute spectral power, descending; ties keep linear-index order
-        # (stable)
-        ibr1 = cand[np.argsort(-ab[cand], kind='stable')]
-
-        sz = np.array(spec.shape)
-
-        # integer-scale coordinate of each FFT element (Nyquist gets 0, as in MATLAB)
-        vvec = [fft_scale_vector(sz[n]) for n in range(n_dims)]
-
-        # what were the scales that related to these locations?
-        ii = np.unravel_index(ibr1, spec.shape, order='F')
-
-        scales = [None] * n_dims
-        wavelengths = [None] * n_dims
-        goodinds = np.ones(ibr1.size, dtype=bool)
-        with np.errstate(divide='ignore'):
-            for n in range(n_dims):
-                scales[n] = vvec[n][ii[n]].astype(float)
-                goodinds = goodinds & (scales[n] != 0)  # remove zero scales
-                physical_dim = point_spacing[n] * sz[n]
-                wavelengths[n] = physical_dim / scales[n]
-                if minwavelengthsflag:
-                    goodinds = goodinds & (
-                        np.abs(wavelengths[n]) >= np.abs(minwavelengths[n])
-                    )
-                if maxwavelengthsflag:
-                    goodinds = goodinds & (
-                        np.abs(wavelengths[n]) <= np.abs(maxwavelengths[n])
-                    )
-
-        for n in range(n_dims):
-            scales[n] = scales[n][goodinds]
-            wavelengths[n] = wavelengths[n][goodinds]
-
-        # if the user has asked for more freqs than there are available, limit it
-        if nfreqs > scales[0].size:
-            warnings.warn(
-                'Too many frequencies requested. Limiting to %d.' % scales[0].size
-            )
-            nfreqs = scales[0].size
-
-        # Finally, select the top NFREQS: n_dims x nfreqs arrays
-        scales = np.vstack([s[:nfreqs] for s in scales])
-        wavelengths = np.vstack([w[:nfreqs] for w in wavelengths])
+        scales, wavelengths = _guided_scales(
+            data,
+            nfreqs,
+            point_spacing,
+            minwavelengths if minwavelengthsflag else None,
+            maxwavelengths if maxwavelengthsflag else None,
+        )
 
     elif scalesformat == 'vector':
         # Exact scale combinations given; apply zero-scale and min/max wavelength
@@ -514,9 +471,140 @@ def ndst(data, *varargin):
     return st
 
 
+def guided_fourier_scales(
+    data,
+    nfreqs=None,
+    point_spacing=None,
+    min_wavelengths=None,
+    max_wavelengths=None,
+    zero_mean=True,
+):
+    """The scale combinations guided Fourier mode analyses, strongest first.
+
+    The selection step of ``ndst(data, M, ...)`` on its own, so that the voices can be
+    chosen once and then passed to ``ndst`` as an N x M ``scales`` array (all at once,
+    or in batches of columns).
+
+    data            : N-D numpy array, N >= 2 non-singleton dimensions (singleton
+                      dimensions are squeezed out; integer input becomes float64).
+    nfreqs          : number of combinations wanted, M. None: every candidate. More
+                      than there are: all of them, with a warning.
+    point_spacing   : length-N physical spacing of the points. Default ones. Only used
+                      for the wavelength limits and the returned wavelengths.
+    min_wavelengths, max_wavelengths : length-N limits (abs values, physical units), or
+                      None. As the 'minwavelengths' / 'maxwavelengths' options of ndst.
+    zero_mean       : remove the mean of data first (ndst's default; False matches
+                      'nozeromean').
+
+    Returns (scales, wavelengths), both float64 N x M arrays, one combination per
+    column. A scale is the number of wave cycles across the whole dimension;
+    wavelengths = size * point_spacing / scale (signed). One member of each conjugate
+    pair (k, -k) of the FFT of data is a candidate (the one with the lower column-major
+    linear index, as nph_hilbertmask); they are ordered by absolute FFT amplitude,
+    descending, ties in linear-index order; combinations with a zero scale in any
+    dimension (which includes the Nyquist element) or outside the wavelength limits are
+    dropped before the first M are taken.
+
+    ``ndst(data, scales, ...)`` with these scales analyses the same voices as
+    ``ndst(data, M, ...)``; outputs agree to round-off, not bit for bit (guided mode
+    removes the mean twice).
+    """
+    data = np.squeeze(np.asarray(data))
+    if not np.issubdtype(data.dtype, np.inexact):
+        data = data.astype(np.float64)
+    n_dims = data.ndim
+    if n_dims < 2:
+        raise ValueError(
+            'Error: guided Fourier mode needs at least 2 non-singleton dimensions.'
+        )
+    if point_spacing is None:
+        point_spacing = np.ones(n_dims)
+    point_spacing = np.asarray(point_spacing, dtype=float).ravel()
+    limits = []
+    for name, value in (
+        ('point_spacing', point_spacing),
+        ('min_wavelengths', min_wavelengths),
+        ('max_wavelengths', max_wavelengths),
+    ):
+        if value is not None:
+            value = np.abs(np.asarray(value, dtype=float)).ravel()
+            if value.size != n_dims:
+                raise ValueError(
+                    'Error: For %d-D input data, %s must have %d values.'
+                    % (n_dims, name, n_dims)
+                )
+        limits.append(value)
+    if nfreqs is not None:
+        nfreqs = int(nfreqs)
+    if zero_mean:
+        data = data - np.mean(data)
+    return _guided_scales(data, nfreqs, point_spacing, limits[1], limits[2])
+
+
 ###############################################################################
 ## SUPPORTING FUNCTIONS
 ###############################################################################
+
+
+def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths):
+    """Guided Fourier mode's choice of scales for data (already squeezed, floating
+    point, mean removed if wanted). nfreqs None: every candidate. Wavelength limits:
+    length-N abs values or None. Returns (scales, wavelengths), N x M float64."""
+    n_dims = data.ndim
+
+    spec = hermitian_fftn(data)
+    # A1: one candidate per conjugate pair, the member with the lower MATLAB linear
+    # index (= the member the old sort put first when |F(k)| == |F(-k)| exactly);
+    # self-paired coefficients (zero frequency, Nyquist) are not candidates.
+    ab = np.abs(spec).ravel(order='F')  # MATLAB linear (column-major) order
+    cand = np.flatnonzero(nph_hilbertmask(spec.shape).ravel(order='F') == 2)
+    # sort by absolute spectral power, descending; ties keep linear-index order
+    # (stable)
+    ibr1 = cand[np.argsort(-ab[cand], kind='stable')]
+
+    sz = np.array(spec.shape)
+
+    # integer-scale coordinate of each FFT element (Nyquist gets 0, as in MATLAB)
+    vvec = [fft_scale_vector(sz[n]) for n in range(n_dims)]
+
+    # what were the scales that related to these locations?
+    ii = np.unravel_index(ibr1, spec.shape, order='F')
+
+    scales = [None] * n_dims
+    wavelengths = [None] * n_dims
+    goodinds = np.ones(ibr1.size, dtype=bool)
+    with np.errstate(divide='ignore'):
+        for n in range(n_dims):
+            scales[n] = vvec[n][ii[n]].astype(float)
+            goodinds = goodinds & (scales[n] != 0)  # remove zero scales
+            physical_dim = point_spacing[n] * sz[n]
+            wavelengths[n] = physical_dim / scales[n]
+            if minwavelengths is not None:
+                goodinds = goodinds & (
+                    np.abs(wavelengths[n]) >= np.abs(minwavelengths[n])
+                )
+            if maxwavelengths is not None:
+                goodinds = goodinds & (
+                    np.abs(wavelengths[n]) <= np.abs(maxwavelengths[n])
+                )
+
+    for n in range(n_dims):
+        scales[n] = scales[n][goodinds]
+        wavelengths[n] = wavelengths[n][goodinds]
+
+    # if the user has asked for more freqs than there are available, limit it
+    if nfreqs is None:
+        nfreqs = scales[0].size
+    elif nfreqs > scales[0].size:
+        warnings.warn(
+            'Too many frequencies requested. Limiting to %d.' % scales[0].size
+        )
+        nfreqs = scales[0].size
+
+    # Finally, select the top NFREQS: n_dims x nfreqs arrays
+    scales = np.vstack([s[:nfreqs] for s in scales])
+    wavelengths = np.vstack([w[:nfreqs] for w in wavelengths])
+    return scales, wavelengths
 
 
 def nph_hilbertmask(shape):
