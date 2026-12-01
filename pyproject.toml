@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ndst"
-version = "0.1.0"
+version = "1.0.0"
 description = "N-dimensional Stockwell transform (S-transform) for wave analysis"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -18,7 +18,7 @@ authors = [
 ]
 keywords = ["Stockwell transform", "S-transform", "spectral analysis", "gravity waves"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Atmospheric Science",
