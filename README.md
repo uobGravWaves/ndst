@@ -4,8 +4,8 @@ N-dimensional Stockwell transform (S-transform) for wave analysis, in Python.
 
 `ndst` finds, at every point of a 1-D to N-D array, the dominant local wave
 (amplitude, wavenumbers in each dimension, phase) and an ST-filtered Hilbert
-amplitude. It is a corrected Python version of N. P. Hindley's MATLAB function
-`nph_ndst.m`, used for gravity-wave analysis of satellite, radar and model data.
+amplitude. It is a Python version of Neil Hindley's Matlab function
+`nph_ndst.m`, used in our group for gravity-wave analysis of satellite, radar and model data.
 It works for any number of dimensions (the MATLAB code handles 1-4).
 
 Status: stable (1.0). Matches the MATLAB function on 1-D limb profiles and on AIRS
