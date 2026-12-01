@@ -3,6 +3,10 @@
 All notable changes to this package. Versions follow semantic versioning.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-01
+First release. The interface (`ndst`, `guided_fourier_scales`, `nph_hilbertmask`, the
+output keys) is now stable under semantic versioning.
 - First packaged version (0.1.0). Corrected Python version of MATLAB `nph_ndst.m`
   (file dated 2023/04/22): index-based Hilbert mask (A1), 1-D `ST` not conjugated
   (C1), 1-D boosting on by default as in the MATLAB code (D1), optional arguments

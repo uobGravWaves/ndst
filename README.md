@@ -8,7 +8,7 @@ amplitude. It is a corrected Python version of N. P. Hindley's MATLAB function
 `nph_ndst.m`, used for gravity-wave analysis of satellite, radar and model data.
 It works for any number of dimensions (the MATLAB code handles 1-4).
 
-Status: alpha (0.x). Matches the MATLAB function on 1-D limb profiles and on AIRS
+Status: stable (1.0). Matches the MATLAB function on 1-D limb profiles and on AIRS
 2-D and 3-D granules, apart from the documented corrections; see
 [docs/validation.md](docs/validation.md).
 

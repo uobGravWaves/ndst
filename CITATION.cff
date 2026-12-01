@@ -15,7 +15,8 @@ authors:
     affiliation: University of Bath
 repository-code: "https://github.com/uobGravWaves/ndst"
 license: BSD-3-Clause
-version: 0.1.0
+version: 1.0.0
+date-released: "2026-12-01"
 keywords:
   - Stockwell transform
   - S-transform
