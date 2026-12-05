@@ -144,8 +144,9 @@ def ndst(data, *varargin):
                         (the spectral filter used for HA/HR); 1 at the self-paired
                         coefficients
       st['BoostFactor'] float32, sz: |C boosted| / |C unboosted| (only if boosting)
-      st['IN']          input after squeezing (before mean removal);
-                        st['point_spacing'], st['c']
+      st['IN']          input after squeezing (before mean removal, except in guided
+                        mode, where the mean has already been removed once, as in
+                        MATLAB); st['point_spacing'], st['c']
       st['AmplitudeBoosting'], st['GuidedFourierMode'] 0/1 flags
       st['Options']     list of the option strings (only if any were given)
 

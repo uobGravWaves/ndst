@@ -23,7 +23,8 @@
   the code can still be compared with `nph_ndst.m`.
 - After an intended change, check the differences reported by
   `tests/test_nph_ndst_regression.py`, then remake the reference with
-  `tests/make_ndst_reference.py`.
+  `tests/make_ndst_reference.py` (it will not overwrite the old file: rename or
+  delete it first).
 - Common MATLAB porting traps: MATLAB is column-major (`order="F"`); MATLAB `'` is
   a conjugating transpose; `sort` is stable in MATLAB (`kind="stable"`); float32
   can flip `argmax` ties; never test floats for exact equality unless the test is
@@ -36,7 +37,8 @@
 ## Tests
 - `uv sync --extra dev`, then `uv run ruff check .` and `uv run pytest`.
   `pip install -e ".[dev]"` also works, with the newest allowed versions.
-  CI runs the locked versions on Python 3.12 (Linux and Windows).
+  CI runs the locked versions on Python 3.12 (Linux and Windows), on pull requests
+  and by hand.
 - The regression tests need the reference outputs, which are not in the repository:
   set `NDST_REF_DIR` to the folder holding them. Without it they skip; a skip is
   not a pass. State the tolerance in every numerical comparison.

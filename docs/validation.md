@@ -107,13 +107,17 @@ and the renamed code reproduces it exactly (114 cases, zero tolerance).
 
 | File | What it does |
 |---|---|
-| `test_ndst_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks, as in items 4 and 5 above. Needs no data. About 40 s. |
+| `test_ndst_known.py` | Known-answer and brute-force N-D (2-D to 6-D) checks, as in items 4 and 5 above. Needs no data. 10-40 s, depending on the machine. |
 | `test_nph_ndst_regression.py` | (1) The faithful port against MATLAB `nph_ndst.m` outputs (tolerances as in item 2). (2) `ndst` against its own saved outputs, bit-for-bit (set `NDST_TOLERANCE` to allow last-bit differences after a numpy/scipy update). Each part skips if its reference file is missing. About 20 s. |
 | `nph_ndst.py` | The faithful port of `nph_ndst.m` (MATLAB names and layout kept, for line-by-line comparison), used by the regression test. |
 | `matlab/make_nph_ndst_reference.m` | Makes `nph_ndst_reference.mat` (15 MB) with the original MATLAB function on 114 fixed cases: 60 random synthetic 1-4-D, 25 HIRDLS and 25 SABER profiles, and 4 AIRS cases, all from 2007-01-01. |
 | `make_ndst_reference.py` | Makes `ndst_reference.npz` (15 MB) by running `ndst` on the same inputs. Remake it after an intended change, once the reported differences have been checked. |
 
-The reference files are not in the repository. Set the environment variable
+The reference files are not in the repository, and the package bundles no data
+files. The MATLAB script reads its real-data inputs (HIRDLS and SABER profiles and
+AIRS granules 1 and 121, all of 2007-01-01) from the group's local data store
+(`LocalDataDir`, with `~/Code/MatlabFunctions` on the path); the synthetic cases are
+generated with a fixed seed. Set the environment variable
 `NDST_REF_DIR` to the folder holding them; without it the regression tests skip (a
 skip is not a pass). Both make scripts refuse to overwrite an existing reference.
 

@@ -3,6 +3,9 @@
 All notable changes to this package. Versions follow semantic versioning.
 
 ## [Unreleased]
+- Docs: install from `main` or a commit (no current releases); `st["IN"]` in guided
+  mode and NaN outputs for all-zero input documented; known limitations listed in the
+  README. No code changes. [Claude]
 
 ## [1.0.0] - 2026-12-01
 First release. The interface (`ndst`, `guided_fourier_scales`, `nph_hilbertmask`, the
