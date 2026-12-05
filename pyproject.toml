@@ -46,13 +46,13 @@ target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-# E/W pycodestyle, F pyflakes, I isort, N pep8-naming (as uobGravWaves/atmosgw-curate)
-select = ["E", "W", "F", "I", "N"]
+# E/W pycodestyle, F pyflakes, I isort; naming not linted (MATLAB names allowed)
+select = ["E", "W", "F", "I"]
 
 [tool.ruff.lint.per-file-ignores]
 # the faithful port is a test-only stand-in for MATLAB nph_ndst.m and keeps its
 # MATLAB names and layout so it can be compared with it line by line
-"tests/nph_ndst.py" = ["N", "E501"]
+"tests/nph_ndst.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -8,10 +8,8 @@
   (`tests/matlab/` for MATLAB).
 
 ## Style
-- PEP 8 naming throughout, including inside functions (`snake_case` variables and
-  functions, `UPPER_CASE` constants). `ruff check .` enforces this (rule set `N`).
-  The one exception is the faithful port `tests/nph_ndst.py`, which keeps MATLAB's
-  names so it can be compared with `nph_ndst.m` line by line.
+- Naming is not linted. New code may keep MATLAB names (e.g. UpperCamelCase
+  options) to match its MATLAB source; existing snake_case names stay as they are.
 - Output keys keep the MATLAB field names (`A`, `F1`, `HA`, ...), so results can be
   compared with MATLAB.
 - Keep dependencies few (numpy and scipy). Change them with `uv add` / `uv remove`
