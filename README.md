@@ -14,11 +14,12 @@ Status: stable (1.0). Matches the MATLAB function on 1-D limb profiles and on AI
 
 ## Install
 
-```bash
-pip install git+https://github.com/uobGravWaves/ndst
-```
+GitHub only (not PyPI); Python 3.11 or newer, numpy and scipy. There are no
+current releases: install from `main` (or pin a commit):
 
-Needs Python 3.11 or newer, numpy and scipy.
+```bash
+pip install "ndst @ git+https://github.com/uobGravWaves/ndst@main"
+```
 
 ## Usage
 
@@ -26,22 +27,24 @@ Needs Python 3.11 or newer, numpy and scipy.
 import numpy as np
 from ndst import ndst
 
-st = ndst(data)                                    # all defaults
-st = ndst(data, scales, point_spacing, c)          # usual call
-st = ndst(data, 1000, [13.5, 18, 3], [0.25, 0.25, 0.25])    # 3-D, guided mode
-st = ndst(profile, np.arange(1, n_levels // 2 + 1), dz, 1,
-          "minwavelengths", 4, "maxwavelengths", 30)       # 1-D profile
+# a 2-D plane wave: 8 cycles along the first axis (64 points), 4 along the second (48)
+x, y = np.meshgrid(np.arange(64), np.arange(48), indexing="ij")
+data = np.cos(2 * np.pi * (8 * x / 64 + 4 * y / 48))
+st = ndst(data)                     # default scales, point spacing 1, c = 0.25
+print(st["A"][32, 24], st["F1"][32, 24], st["F2"][32, 24])  # about 1, 0.125, 0.0833
 ```
 
-The output is a dict with the MATLAB field names (`st["A"]`, `st["F1"]`, `st["HA"]`
-...). The arguments, options and outputs are described in `help(ndst)` and
-in [docs/usage.md](docs/usage.md), which also gives the sign convention.
+The usual call is `ndst(data, scales, point_spacing, c, *options)`. The output is a
+dict with the MATLAB field names (`st["A"]`, `st["F1"]`, `st["HA"]` ...). The
+arguments, options, outputs, units and sign convention are described in `help(ndst)`
+and in [docs/usage.md](docs/usage.md), which also has the calls used for AIRS and
+limb data.
 
 ## What has been checked
 
 - The faithful line-by-line port (in `tests/`) reproduces MATLAB `nph_ndst.m` on
-  83,519 HIRDLS and SABER profiles and on AIRS granules, to single-precision
-  round-off.
+  83,519 HIRDLS and SABER profiles to single-precision round-off, and on AIRS
+  granules once both use the A1 Hilbert mask.
 - `ndst` agrees with a MATLAB copy patched with the same corrections on
   28,515 comparisons (synthetic, limb and AIRS), and with an independent
   brute-force implementation in 2-D to 6-D.
@@ -52,6 +55,22 @@ in [docs/usage.md](docs/usage.md), which also gives the sign convention.
 
 Details, tolerances and the list of corrections (A1-G) are in
 [docs/validation.md](docs/validation.md).
+
+## Known limitations
+
+- Guided Fourier mode (scalar `scales`) is not available for 1-D input.
+- The default scales grow as 31^(N-1) x 15 combinations: use guided mode or explicit
+  scales for N >= 3 ([docs/usage.md](docs/usage.md)).
+- All-zero input: with boosting on (the default), `C`, `A`, `R` and `BoostFactor` are
+  NaN; `HA` is 0.
+- In guided mode `st["IN"]` has the mean removed (as MATLAB); otherwise it is the raw
+  squeezed input.
+- Deliberate differences from MATLAB `nph_ndst.m` (A1, C1, D1, E1, G) are listed in
+  [docs/validation.md](docs/validation.md). The HA/HR outputs, amplitude boosting and
+  guided Fourier mode come from `nph_ndst.m` itself and are not described in the
+  papers below.
+- The regression tests need reference outputs that are not in the repository; without
+  them they skip, and only the known-answer tests run.
 
 ## Credit and citation
 

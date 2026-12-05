@@ -18,6 +18,10 @@ st = ndst(data, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18],
           [0.25, 0.25], "full")                           # 2-D, all combinations
 ```
 
+`data`, `scales`, `point_spacing`, `c`, `tp` (a temperature-perturbation profile),
+`n_lev` (its length) and `dz` (its level spacing, km) stand for your own values; the
+README has a self-contained example.
+
 ## Inputs
 
 | Argument | Meaning | Default |
@@ -25,7 +29,7 @@ st = ndst(data, [np.arange(-15, 16), np.arange(1, 16)], [13.5, 18],
 | `data` | numpy array with N ≥ 1 non-singleton dimensions. Singleton dimensions are squeezed out; 1-D input becomes a 1 x n row; integer input is converted to float64. | required |
 | `scales` | **scalar M**: guided Fourier mode, which analyses the M strongest Fourier components (pairs) of `data`; not available for 1-D. **N x M array**: M explicit scale combinations, one per column (for 1-D a plain 1-D array of M scales). **list of N arrays** (MATLAB cell): every combination of the per-dimension scales; the arrays are sorted, truncated to integers, made unique, and zeros are removed. A scale is the number of wave cycles across the whole dimension. A Python list is always the cell format, so pass a numpy array for 1-D numeric scales. | `[-15..15, ..., -15..15, 1..15]` (cell format) |
 | `point_spacing` | length N: physical spacing of points in each dimension | ones |
-| `c` | length N: Gaussian window parameter (smaller c: narrower in wavenumber, wider in space; Hindley et al., 2016, Sect. 2.2) | 0.25 each |
+| `c` | length N: Gaussian window parameter (smaller c: narrower in wavenumber, wider in space; Hindley et al., 2016, Sect. 2.2). For scale s the window is exp(-2π²(c/s)²(k-s)²) plus its mirror at -s, with k the scale coordinate of each FFT element: a Gaussian with standard deviation abs(s)/(2πc) in scale units, not a FWHM (code: `_core.py`, step 4) | 0.25 each |
 | options | strings, case-insensitive: `'full'` (return every voice), `'noboost'` (no amplitude boosting), `'nozeromean'` (do not remove the mean first), plus the pairs `'minwavelengths', [..]` and `'maxwavelengths', [..]` (length N, physical units, absolute values; scalar and N x M scale formats only) | |
 
 Numeric arguments are taken in order (scales, point_spacing, c). Option strings may
@@ -38,11 +42,12 @@ scales for N ≥ 3.
 
 ## Outputs (dict, MATLAB field names)
 
-N = number of dimensions, sz = their sizes, M = number of scale combinations.
+N = number of dimensions, sz = their sizes (1 x n for 1-D), M = number of scale
+combinations.
 
 | Field | Type, shape | Meaning |
 |---|---|---|
-| `C` | complex64, sz (1 x n for 1-D) | at each point, the voice with the largest absolute value (boosted if boosting is on) |
+| `C` | complex64, sz | at each point, the voice with the largest absolute value (boosted if boosting is on) |
 | `A`, `R` | float32, sz | abs and real part of `C` |
 | `F1` ... `FN` | float32, sz | frequency of that voice in each dimension, in cycles per unit of `point_spacing` (signed) |
 | `HA`, `HR` | float32, sz | abs and real part of the ST-filtered Hilbert transform: the input filtered by the envelope of all the windows used (`allgws`), as an analytic signal |
@@ -51,7 +56,7 @@ N = number of dimensions, sz = their sizes, M = number of scale combinations.
 | `scales` | as above | scales actually used, after removing zero scales and applying the wavelength limits |
 | `allgws` | float64, sz | the maximum Gaussian window over all scales, normalised to 1, in FFT order (unshifted); set to 1 at the self-paired coefficients |
 | `BoostFactor` | float32, sz | abs(boosted `C`) / abs(unboosted `C`); only when boosting is on |
-| `IN`, `point_spacing`, `c` | | input (squeezed, mean not removed) and parameters |
+| `IN`, `point_spacing`, `c` | | input (squeezed; mean not removed, except in guided mode, where it has been removed once, as in MATLAB) and parameters |
 | `AmplitudeBoosting`, `GuidedFourierMode` | 0/1 | flags |
 | `Options` | list of str | option strings given, if any |
 
@@ -90,4 +95,5 @@ which other voices are in the call, so batches can be joined. `C`, `A`, the `F` 
 the largest voice yourself when working in batches.
 
 Edge case: for all-zero input, guided mode returns M zero-amplitude scales (MATLAB:
-none), and `HA` is 0 rather than NaN.
+none), and `HA` is 0 rather than NaN. With boosting on (the default), `C`, `A`, `R` and
+`BoostFactor` are NaN for all-zero input in every mode; use `'noboost'` to get zeros.
