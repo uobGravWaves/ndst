@@ -18,8 +18,8 @@
   and commit `pyproject.toml` and `uv.lock` together.
 
 ## Changing behaviour
-- Any change to the outputs needs before/after tests and an entry in
-  `docs/validation.md` and `CHANGELOG.md`. Keep the MATLAB order of operations so
+- Any change to the outputs needs before/after tests and a one-line entry in
+  `CHANGELOG.md`. Keep the MATLAB order of operations so
   the code can still be compared with `nph_ndst.m`.
 - After an intended change, check the differences reported by
   `tests/test_nph_ndst_regression.py`, then remake the reference with
@@ -30,12 +30,13 @@
   meant to be bit-for-bit.
 
 ## Science
-- Equations and citations are checked against the original paper and by a numerical
-  test. Anything not yet checked is marked UNVERIFIED.
+- Equations and citations are checked against the source; anything not yet
+  checked is marked UNVERIFIED.
 
 ## Tests
 - `uv sync --extra dev`, then `uv run ruff check .` and `uv run pytest`.
   `pip install -e ".[dev]"` also works, with the newest allowed versions.
+  CI runs the locked versions on Python 3.12 (Linux and Windows).
 - The regression tests need the reference outputs, which are not in the repository:
   set `NDST_REF_DIR` to the folder holding them. Without it they skip; a skip is
   not a pass. State the tolerance in every numerical comparison.
