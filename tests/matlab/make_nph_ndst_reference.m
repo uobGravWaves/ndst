@@ -4,7 +4,7 @@
 %
 %Runs the ORIGINAL nph_ndst.m (MatlabFunctions/Personal/STransform) on a fixed set of
 %inputs and saves inputs, call arguments and outputs to
-%   <LocalDataDir>/corwin/tests/nph_ndst_reference.mat
+%   <LocalDataDir>/corwin/claude/tests/nph_ndst_reference.mat
 %which test_nph_ndst_regression.py uses to check the faithful Python port nph_ndst.py,
 %and make_ndst_reference.py uses as the input set for the v2 reference.
 %
@@ -44,7 +44,7 @@
 
 %% paths
 addpath(genpath(fullfile(getenv('HOME'),'Code','MatlabFunctions')))
-if ~exist('RefFile','var'); RefFile = fullfile(LocalDataDir,'corwin','tests','nph_ndst_reference.mat'); end   %can be set before running
+if ~exist('RefFile','var'); RefFile = fullfile(LocalDataDir,'corwin','claude','tests','nph_ndst_reference.mat'); end   %can be set before running
 if exist(RefFile,'file'); error('%s exists: rename or delete it first', RefFile); end
 Src = which('nph_ndst');
 fprintf('nph_ndst reference, %s, MATLAB %s\nusing %s\n', datestr(now), version, Src);
