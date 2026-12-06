@@ -3,7 +3,7 @@
 All notable changes to this package. Versions follow semantic versioning.
 
 ## [Unreleased]
-- Docs: install from `main` or a commit (no current releases); `st["IN"]` in guided
+- Docs: install from the v1.0.0 tag; `st["IN"]` in guided
   mode and NaN outputs for all-zero input documented; known limitations listed in the
   README. No code changes. [Claude]
 
