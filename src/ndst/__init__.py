@@ -1,4 +1,5 @@
-"""N-dimensional Stockwell transform (S-transform).
+"""N-dimensional Stockwell transform (S-transform; Stockwell et al. 1996,
+https://doi.org/10.1109/78.492555).
 
 ``ndst(data, scales, point_spacing, c, *options)`` returns a dict with the
 dominant voice at each point, its frequencies and amplitudes, and (optionally) the

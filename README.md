@@ -80,24 +80,24 @@ The transform was developed by Neil P. Hindley (University of Bath). Please cite
   Alexander, M. J., Moffat-Griffin, T. and Mitchell, N. J. (2019): Gravity waves in
   the winter stratosphere over the Southern Ocean: high-resolution satellite
   observations and 3-D spectral analysis, Atmos. Chem. Phys., 19, 15377-15414,
-  https://doi.org/10.5194/acp-19-15377-2019
+  [doi:10.5194/acp-19-15377-2019](https://doi.org/10.5194/acp-19-15377-2019)
 
 The 2-D and 3-D transforms were first described in:
 
 - Hindley, N. P., Smith, N. D., Wright, C. J., Rees, D. A. S. and Mitchell, N. J.
   (2016): A two-dimensional Stockwell transform for gravity wave analysis of AIRS
   measurements, Atmos. Meas. Tech., 9, 2545-2565,
-  https://doi.org/10.5194/amt-9-2545-2016
+  [doi:10.5194/amt-9-2545-2016](https://doi.org/10.5194/amt-9-2545-2016)
 - Wright, C. J., Hindley, N. P., Hoffmann, L., Alexander, M. J. and Mitchell, N. J.
   (2017): Exploring gravity wave characteristics in 3-D using a novel S-transform
   technique: AIRS/Aqua measurements over the Southern Andes and Drake Passage,
-  Atmos. Chem. Phys., 17, 8553-8575, https://doi.org/10.5194/acp-17-8553-2017
+  Atmos. Chem. Phys., 17, 8553-8575, [doi:10.5194/acp-17-8553-2017](https://doi.org/10.5194/acp-17-8553-2017)
 
 The S-transform itself:
 
 - Stockwell, R. G., Mansinha, L. and Lowe, R. P. (1996): Localization of the complex
   spectrum: the S transform, IEEE Trans. Signal Process., 44, 998-1001,
-  https://doi.org/10.1109/78.492555
+  [doi:10.1109/78.492555](https://doi.org/10.1109/78.492555)
 
 Please also cite this software (see [CITATION.cff](CITATION.cff)).
 

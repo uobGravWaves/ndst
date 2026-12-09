@@ -1,9 +1,10 @@
 """
 N-D Stockwell transform (any N >= 1): a corrected Python version of N. P. Hindley's
 MATLAB nph_ndst.m (University of Bath, 2017; file dated 2023/04/22). The transform is
-described by Hindley et al. (2016, AMT 9, 2545-2565, doi:10.5194/amt-9-2545-2016;
-2-D, and the role of c, Sect. 2.2-2.3) and Wright et al. (2017, ACP 17, 8553-8575,
-doi:10.5194/acp-17-8553-2017; 3-D generalised to N dimensions, Sect. 4). The Hilbert
+described by Hindley et al. (2016, AMT 9, 2545-2565,
+https://doi.org/10.5194/amt-9-2545-2016; 2-D, and the role of c, Sect. 2.2-2.3) and
+Wright et al. (2017, ACP 17, 8553-8575, https://doi.org/10.5194/acp-17-8553-2017;
+3-D generalised to N dimensions, Sect. 4). The Hilbert
 mask v2, the HA/HR outputs, Hilbert boosting and guided Fourier mode are later
 developments in nph_ndst.m and are not described in either paper.
 
