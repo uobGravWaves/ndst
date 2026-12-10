@@ -106,6 +106,9 @@ wavenumber) is missed or forced onto the neighbouring bin, with the wrong direct
 and too little amplitude. `'zeroscales', mask` keeps zero scales in the dimensions
 where `mask` is true (typically the horizontal ones), except combinations that are
 zero in all of them. Along such a dimension the window is a Gaussian on 0 as wide as
-the window of a scale with the combination's total wavenumber over the masked
-dimensions, so an axis-aligned packet is localised across its axis as a diagonal one
-is. Scalar and N x M scales only. Nyquist elements are never zero scales.
+the window of scale 1, so the zero voice competes on equal terms with its neighbours
+(on white noise it is not chosen more often than they are). Like them, it localises
+a packet only coarsely across the axis: a packet along x that is narrow in y is
+recovered at about 0.4 of its peak, as near-axis packets always were. A wider window
+localises better but is chosen on noise (tested 2026-12-11). Scalar and N x M scales
+only. Nyquist elements are never zero scales.

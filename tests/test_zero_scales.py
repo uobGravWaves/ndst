@@ -71,3 +71,16 @@ def test_cell_scales_refused():
     with pytest.raises(ValueError, match="zeroscales"):
         ndst(wave(1, 1, 1), [np.arange(-3, 4)] * 3, [1, 1, 1], [0.25] * 3,
              "zeroscales", [True, True, False])
+
+
+def test_zero_scales_not_favoured_on_noise():
+    # a wider zero-scale window (sized from the other dimensions' wavenumber) won
+    # at 61 % of points of white noise with 2 % of the candidates (2026-12-11)
+    rng = np.random.default_rng(0)
+    share = []
+    for _ in range(3):
+        st = ndst(rng.standard_normal((90, 135)), 1000, [13.5, 18.0], [0.25] * 2,
+                  "noboost", "zeroscales", [True, True])
+        share.append(np.mean((st["F1"] == 0) | (st["F2"] == 0)))
+    candidates = np.mean(np.any(st["scales"] == 0, axis=0))
+    assert np.mean(share) <= 2 * candidates

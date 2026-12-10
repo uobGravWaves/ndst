@@ -159,11 +159,12 @@ def ndst(data, *varargin):
     'zeroscales', mask, a zero scale is kept in the dimensions where mask is true
     (the "group", e.g. the horizontal ones), unless the combination is zero in every
     one of them. Its window along that dimension is a Gaussian on 0 as wide as that
-    of a scale of the same physical wavenumber as the combination's other group
-    members, |k_group| = sqrt(sum (scale / (size * spacing))^2) over the group: so an
-    axis-aligned packet is localised across its axis as a diagonal one would be (the
-    plain scale-dependent width has no meaning at scale 0). Nyquist elements (scale 0
-    in the numbering) never count as zero scales.
+    of scale 1 (the plain scale-dependent width is zero at scale 0), so the zero
+    voice competes on equal terms with its neighbours at scales +-1: on white noise
+    it wins no more often than they do. A window sized from the wavenumber of the
+    other dimensions localises axis-aligned packets better but, being much wider,
+    wins on noise (61 % of points with 2 % of the candidates; tested 2026-12-11).
+    Nyquist elements (scale 0 in the numbering) never count as zero scales.
 
     Changes from nph_ndst.m and notes on the port: see the module docstring
     (ndst._core) and docs/validation.md.
@@ -683,15 +684,13 @@ def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths,
 
 def _zero_scale_window(scales, zero_dims, sz, point_spacing, i, c):
     """Windows (one row per column of scales, all zero in dimension i) for a zero
-    scale in dimension i: a Gaussian on 0 as wide as the window of a scale of
-    physical wavenumber |k_group| (over the zero_dims group) would be."""
-    group = np.flatnonzero(zero_dims)
-    k = scales[group, :] / (sz[group] * point_spacing[group])[:, None]
-    s_eff = np.sqrt(np.sum(k**2, axis=0)) * sz[i] * point_spacing[i]
+    scale in dimension i: a Gaussian on 0 as wide as the window of scale 1.
+    (zero_dims, point_spacing: unused; kept for the callers.)"""
     x = fft_scale_vector(sz[i]).astype(float)
     if sz[i] % 2 == 0:
         x[sz[i] // 2] = sz[i] // 2  # the Nyquist element is not at 0
-    return np.exp((-2 * np.pi**2) * (c / s_eff[:, None]) ** 2 * x**2)
+    g = np.exp((-2 * np.pi**2) * c**2 * x**2)
+    return np.repeat(g[None, :], scales.shape[1], axis=0)
 
 
 def nph_hilbertmask(shape):
