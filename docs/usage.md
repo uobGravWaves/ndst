@@ -30,7 +30,7 @@ README has a self-contained example.
 | `scales` | **scalar M**: guided Fourier mode, which analyses the M strongest Fourier components (pairs) of `data`; not available for 1-D. **N x M array**: M explicit scale combinations, one per column (for 1-D a plain 1-D array of M scales). **list of N arrays** (MATLAB cell): every combination of the per-dimension scales; the arrays are sorted, truncated to integers, made unique, and zeros are removed. A scale is the number of wave cycles across the whole dimension. A Python list is always the cell format, so pass a numpy array for 1-D numeric scales. | `[-15..15, ..., -15..15, 1..15]` (cell format) |
 | `point_spacing` | length N: physical spacing of points in each dimension | ones |
 | `c` | length N: Gaussian window parameter (smaller c: narrower in wavenumber, wider in space; [Hindley et al., 2016](https://doi.org/10.5194/amt-9-2545-2016), Sect. 2.2). For scale s the window is exp(-2π²(c/s)²(k-s)²) plus its mirror at -s, with k the scale coordinate of each FFT element: a Gaussian with standard deviation abs(s)/(2πc) in scale units, not a FWHM (code: `_core.py`, step 4) | 0.25 each |
-| options | strings, case-insensitive: `'full'` (return every voice), `'noboost'` (no amplitude boosting), `'nozeromean'` (do not remove the mean first), plus the pairs `'minwavelengths', [..]` and `'maxwavelengths', [..]` (length N, physical units, absolute values; scalar and N x M scale formats only) | |
+| options | strings, case-insensitive: `'full'` (return every voice), `'noboost'` (no amplitude boosting), `'nozeromean'` (do not remove the mean first), plus the pairs `'minwavelengths', [..]` and `'maxwavelengths', [..]` (length N, physical units, absolute values; scalar and N x M scale formats only) and `'zeroscales', [..]` (length N booleans; see below) | |
 
 Numeric arguments are taken in order (scales, point_spacing, c). Option strings may
 come anywhere.
@@ -86,8 +86,8 @@ part = ndst(data, scales[:, :100], [13.5, 18, 3], [0.25, 0.25, 0.25],
 ```
 
 Arguments: `data`, `nfreqs` (M; `None` for every candidate), `point_spacing`,
-`min_wavelengths`, `max_wavelengths` (as the `ndst` options) and `zero_mean` (`False`
-matches `'nozeromean'`). Not available for 1-D. The scales are exactly those of guided
+`min_wavelengths`, `max_wavelengths` (as the `ndst` options), `zero_mean` (`False`
+matches `'nozeromean'`) and `zero_scales` (as `'zeroscales'`). Not available for 1-D. The scales are exactly those of guided
 mode; the transform then agrees with guided mode to round-off, not bit for bit (guided
 mode removes the mean twice). With `'full'`, each voice in `ST` does not depend on
 which other voices are in the call, so batches can be joined. `C`, `A`, the `F` fields,
@@ -97,3 +97,15 @@ the largest voice yourself when working in batches.
 Edge case: for all-zero input, guided mode returns M zero-amplitude scales (MATLAB:
 none), and `HA` is 0 rather than NaN. With boosting on (the default), `C`, `A`, `R` and
 `BoostFactor` are NaN for all-zero input in every mode; use `'noboost'` to get zeros.
+
+## Zero scales (`'zeroscales'`)
+
+By default (as `nph_ndst.m`) every combination with a zero scale in any dimension is
+dropped, so a wave whose wavevector lies along an axis (say zero meridional
+wavenumber) is missed or forced onto the neighbouring bin, with the wrong direction
+and too little amplitude. `'zeroscales', mask` keeps zero scales in the dimensions
+where `mask` is true (typically the horizontal ones), except combinations that are
+zero in all of them. Along such a dimension the window is a Gaussian on 0 as wide as
+the window of a scale with the combination's total wavenumber over the masked
+dimensions, so an axis-aligned packet is localised across its axis as a diagonal one
+is. Scalar and N x M scales only. Nyquist elements are never zero scales.

@@ -123,7 +123,9 @@ def ndst(data, *varargin):
     options       : strings (case-insensitive) 'full', 'nozeromean', 'noboost', and
                     the pairs 'maxwavelengths', [..], 'minwavelengths', [..] (length N,
                     abs values, physical units; only used by the scalar and N x M
-                    scale formats). Option strings may come anywhere after data; the
+                    scale formats), and 'zeroscales', [..] (length N, true where a
+                    zero scale is allowed; scalar and N x M formats only; see below).
+                    Option strings may come anywhere after data; the
                     numeric arguments are taken in order (scales, point_spacing, c).
 
     Returns a dict with the same field names as the MATLAB struct. N = number of
@@ -150,6 +152,18 @@ def ndst(data, *varargin):
                         MATLAB); st['point_spacing'], st['c']
       st['AmplitudeBoosting'], st['GuidedFourierMode'] 0/1 flags
       st['Options']     list of the option strings (only if any were given)
+
+    'zeroscales' (not in nph_ndst.m; off by default): ndst normally drops every
+    combination with a zero scale in any dimension, so a wave whose wavevector lies
+    along an axis (e.g. zero meridional wavenumber) cannot be found. With
+    'zeroscales', mask, a zero scale is kept in the dimensions where mask is true
+    (the "group", e.g. the horizontal ones), unless the combination is zero in every
+    one of them. Its window along that dimension is a Gaussian on 0 as wide as that
+    of a scale of the same physical wavenumber as the combination's other group
+    members, |k_group| = sqrt(sum (scale / (size * spacing))^2) over the group: so an
+    axis-aligned packet is localised across its axis as a diagonal one would be (the
+    plain scale-dependent width has no meaning at scale 0). Nyquist elements (scale 0
+    in the numbering) never count as zero scales.
 
     Changes from nph_ndst.m and notes on the port: see the module docstring
     (ndst._core) and docs/validation.md.
@@ -185,7 +199,8 @@ def ndst(data, *varargin):
         elif (
             v > 0
             and isinstance(varargin[v - 1], str)
-            and varargin[v - 1].lower() in ('maxwavelengths', 'minwavelengths')
+            and varargin[v - 1].lower()
+            in ('maxwavelengths', 'minwavelengths', 'zeroscales')
         ):
             continue
         else:
@@ -231,6 +246,18 @@ def ndst(data, *varargin):
         if is_str and arg.lower() == 'minwavelengths' and not minwavelengthsflag:
             minwavelengthsflag = 1
             minwavelengths = np.abs(np.asarray(varargin[iv + 1], dtype=float)).ravel()
+    zero_dims = None
+    for iv, arg in enumerate(varargin):
+        if isinstance(arg, str) and arg.lower() == 'zeroscales':
+            zero_dims = np.asarray(varargin[iv + 1], dtype=bool).ravel()
+            break
+    if zero_dims is not None and zero_dims.size != n_dims:
+        raise ValueError(
+            "Error: For %d-D input data, 'zeroscales' must have %d values."
+            % (n_dims, n_dims)
+        )
+    if zero_dims is not None and not zero_dims.any():
+        zero_dims = None
 
     ## PARSE INPUT SIZES AND SCALES ===========================================
     scalesformat = 'unknown'
@@ -260,6 +287,11 @@ def ndst(data, *varargin):
         raise ValueError(
             'Error: Expected scales to be a scalar, or a %d-by-N array or a list of '
             '%d arrays.' % (n_dims, n_dims)
+        )
+
+    if zero_dims is not None and scalesformat == 'cell':
+        raise ValueError(
+            "Error: 'zeroscales' needs scalar (guided) or N x M scales, not a list."
         )
 
     if c.size != n_dims:
@@ -302,6 +334,7 @@ def ndst(data, *varargin):
             point_spacing,
             minwavelengths if minwavelengthsflag else None,
             maxwavelengths if maxwavelengthsflag else None,
+            zero_dims,
         )
 
     elif scalesformat == 'vector':
@@ -311,13 +344,18 @@ def ndst(data, *varargin):
             wavelengths = (sz[:, None] / scales) * point_spacing[:, None]
         goodinds = np.ones(scales.shape[1], dtype=bool)
         for n in range(n_dims):
-            goodinds[scales[n, :] == 0] = False
+            if zero_dims is None or not zero_dims[n]:
+                goodinds[scales[n, :] == 0] = False
             if minwavelengthsflag:
                 too_short = ~(np.abs(wavelengths[n, :]) >= np.abs(minwavelengths[n]))
                 goodinds[too_short] = False
             if maxwavelengthsflag:
                 too_long = ~(np.abs(wavelengths[n, :]) <= np.abs(maxwavelengths[n]))
+                if zero_dims is not None and zero_dims[n]:
+                    too_long &= scales[n, :] != 0  # infinite: not too long
                 goodinds[too_long] = False
+        if zero_dims is not None:  # not zero in every dimension of the group
+            goodinds &= np.any(scales[zero_dims, :] != 0, axis=0)
         scales = scales[:, goodinds]
         wavelengths = wavelengths[:, goodinds]
 
@@ -390,8 +428,17 @@ def ndst(data, *varargin):
             s = scales[i]
         s = s[:, None]  # (nScales, 1) against x (n,) -> (nScales, n)
         # normal window, and its mirror image
-        gvec_a = np.exp((-2 * np.pi**2) * (c[i] / s) ** 2 * (x - s) ** 2)
-        gvec_b = np.exp((-2 * np.pi**2) * (c[i] / s) ** 2 * (x + s) ** 2)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            gvec_a = np.exp((-2 * np.pi**2) * (c[i] / s) ** 2 * (x - s) ** 2)
+            gvec_b = np.exp((-2 * np.pi**2) * (c[i] / s) ** 2 * (x + s) ** 2)
+        if zero_dims is not None and zero_dims[i]:
+            zero = scales[i, :] == 0
+            if np.any(zero):
+                gvec_a, gvec_b = gvec_a.copy(), gvec_b.copy()
+                g = _zero_scale_window(scales[:, zero], zero_dims, sz, point_spacing,
+                                       i, c[i])
+                gvec_a[zero, :] = g
+                gvec_b[zero, :] = g
         windows.append((gvec_a, gvec_b))
 
     ## Gaussian window store, to find what freqs we computed
@@ -480,6 +527,7 @@ def guided_fourier_scales(
     min_wavelengths=None,
     max_wavelengths=None,
     zero_mean=True,
+    zero_scales=None,
 ):
     """The scale combinations guided Fourier mode analyses, strongest first.
 
@@ -497,6 +545,9 @@ def guided_fourier_scales(
                       None. As the 'minwavelengths' / 'maxwavelengths' options of ndst.
     zero_mean       : remove the mean of data first (ndst's default; False matches
                       'nozeromean').
+    zero_scales     : length-N booleans or None: as ndst's 'zeroscales' option
+                      (zero scales kept in those dimensions, unless zero in all of
+                      them; Nyquist elements still dropped).
 
     Returns (scales, wavelengths), both float64 N x M arrays, one combination per
     column. A scale is the number of wave cycles across the whole dimension;
@@ -538,9 +589,20 @@ def guided_fourier_scales(
         limits.append(value)
     if nfreqs is not None:
         nfreqs = int(nfreqs)
+    zero_dims = None
+    if zero_scales is not None:
+        zero_dims = np.asarray(zero_scales, dtype=bool).ravel()
+        if zero_dims.size != n_dims:
+            raise ValueError(
+                'Error: For %d-D input data, zero_scales must have %d values.'
+                % (n_dims, n_dims)
+            )
+        if not zero_dims.any():
+            zero_dims = None
     if zero_mean:
         data = data - np.mean(data)
-    return _guided_scales(data, nfreqs, point_spacing, limits[1], limits[2])
+    return _guided_scales(data, nfreqs, point_spacing, limits[1], limits[2],
+                          zero_dims)
 
 
 ###############################################################################
@@ -548,7 +610,8 @@ def guided_fourier_scales(
 ###############################################################################
 
 
-def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths):
+def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths,
+                   zero_dims=None):
     """Guided Fourier mode's choice of scales for data (already squeezed, floating
     point, mean removed if wanted). nfreqs None: every candidate. Wavelength limits:
     length-N abs values or None. Returns (scales, wavelengths), N x M float64."""
@@ -578,7 +641,12 @@ def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths):
     with np.errstate(divide='ignore'):
         for n in range(n_dims):
             scales[n] = vvec[n][ii[n]].astype(float)
-            goodinds = goodinds & (scales[n] != 0)  # remove zero scales
+            allow_zero = zero_dims is not None and zero_dims[n]
+            if allow_zero:  # true zeros only: not the Nyquist element
+                if sz[n] % 2 == 0:
+                    goodinds = goodinds & (ii[n] != sz[n] // 2)
+            else:
+                goodinds = goodinds & (scales[n] != 0)  # remove zero scales
             physical_dim = point_spacing[n] * sz[n]
             wavelengths[n] = physical_dim / scales[n]
             if minwavelengths is not None:
@@ -587,8 +655,12 @@ def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths):
                 )
             if maxwavelengths is not None:
                 goodinds = goodinds & (
-                    np.abs(wavelengths[n]) <= np.abs(maxwavelengths[n])
+                    (np.abs(wavelengths[n]) <= np.abs(maxwavelengths[n]))
+                    | (allow_zero & (scales[n] == 0))
                 )
+        if zero_dims is not None:  # not zero in every dimension of the group
+            group = [scales[n] != 0 for n in range(n_dims) if zero_dims[n]]
+            goodinds = goodinds & np.any(group, axis=0)
 
     for n in range(n_dims):
         scales[n] = scales[n][goodinds]
@@ -607,6 +679,19 @@ def _guided_scales(data, nfreqs, point_spacing, minwavelengths, maxwavelengths):
     scales = np.vstack([s[:nfreqs] for s in scales])
     wavelengths = np.vstack([w[:nfreqs] for w in wavelengths])
     return scales, wavelengths
+
+
+def _zero_scale_window(scales, zero_dims, sz, point_spacing, i, c):
+    """Windows (one row per column of scales, all zero in dimension i) for a zero
+    scale in dimension i: a Gaussian on 0 as wide as the window of a scale of
+    physical wavenumber |k_group| (over the zero_dims group) would be."""
+    group = np.flatnonzero(zero_dims)
+    k = scales[group, :] / (sz[group] * point_spacing[group])[:, None]
+    s_eff = np.sqrt(np.sum(k**2, axis=0)) * sz[i] * point_spacing[i]
+    x = fft_scale_vector(sz[i]).astype(float)
+    if sz[i] % 2 == 0:
+        x[sz[i] // 2] = sz[i] // 2  # the Nyquist element is not at 0
+    return np.exp((-2 * np.pi**2) * (c / s_eff[:, None]) ** 2 * x**2)
 
 
 def nph_hilbertmask(shape):
