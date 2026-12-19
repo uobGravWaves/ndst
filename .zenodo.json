@@ -3,10 +3,10 @@
   "upload_type": "software",
   "description": "Python N-dimensional Stockwell transform (S-transform) for wave analysis, a corrected Python version of Neil Hindley's MATLAB function nph_ndst.m. Please also cite Hindley et al. (2019), doi:10.5194/acp-19-15377-2019.",
   "creators": [
-    {"name": "Hindley, Neil P.", "affiliation": "University of Bath"},
+    {"name": "Hindley, Neil P.", "affiliation": "University of Bath", "orcid": "0000-0003-4377-2038"},
     {"name": "Smith, Nathan D.", "affiliation": "University of Bath"},
     {"name": "Rees, D. Andrew S.", "affiliation": "University of Bath"},
-    {"name": "Wright, Corwin J.", "affiliation": "University of Bath"}
+    {"name": "Wright, Corwin J.", "affiliation": "University of Bath", "orcid": "0000-0003-2496-953X"}
   ],
   "license": "BSD-3-Clause",
   "keywords": ["Stockwell transform", "S-transform", "spectral analysis", "gravity waves"],

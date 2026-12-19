@@ -6,6 +6,7 @@ authors:
   - family-names: Hindley
     given-names: Neil P.
     affiliation: University of Bath
+    orcid: "https://orcid.org/0000-0003-4377-2038"
   - family-names: Smith
     given-names: Nathan D.
     affiliation: University of Bath
@@ -15,6 +16,7 @@ authors:
   - family-names: Wright
     given-names: Corwin J.
     affiliation: University of Bath
+    orcid: "https://orcid.org/0000-0003-2496-953X"
 repository-code: "https://github.com/uobGravWaves/ndst"
 license: BSD-3-Clause
 version: 1.1.0
