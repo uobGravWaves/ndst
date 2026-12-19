@@ -99,7 +99,8 @@ The S-transform itself:
   spectrum: the S transform, IEEE Trans. Signal Process., 44, 998-1001,
   [doi:10.1109/78.492555](https://doi.org/10.1109/78.492555)
 
-Please also cite this software (see [CITATION.cff](CITATION.cff)).
+Please also cite this software: [doi:10.5281/zenodo.25413700](https://doi.org/10.5281/zenodo.25413700)
+(all versions; see [CITATION.cff](CITATION.cff)).
 
 Authors: Neil P. Hindley, Nathan D. Smith, D. Andrew S. Rees and Corwin J. Wright.
 The Python version, its corrections and its tests were written with AI assistance

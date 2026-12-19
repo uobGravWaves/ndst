@@ -17,6 +17,7 @@ authors:
     given-names: Corwin J.
     affiliation: University of Bath
     orcid: "https://orcid.org/0000-0003-2496-953X"
+doi: 10.5281/zenodo.25413700
 repository-code: "https://github.com/uobGravWaves/ndst"
 license: BSD-3-Clause
 version: 1.1.0
