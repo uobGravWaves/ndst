@@ -2,12 +2,13 @@
 
 All notable changes to this package. Versions follow semantic versioning.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-19
+- Zenodo archiving metadata (`.zenodo.json`).
 - New option `'zeroscales', mask` (and `guided_fourier_scales(..., zero_scales=)`):
   zero scales allowed in the masked dimensions, so waves along an axis are found;
   window on 0 as wide as that of scale 1. Off by
-  default: outputs unchanged. Version 1.1.0 (not tagged). [Claude]
-- Docs: install from the v1.0.0 tag; `st["IN"]` in guided
+  default: outputs unchanged. [Claude]
+- Docs: install from the release tag; `st["IN"]` in guided
   mode and NaN outputs for all-zero input documented; known limitations listed in the
   README. No code changes. [Claude]
 

@@ -15,10 +15,10 @@ Status: stable (1.0). Matches the MATLAB function on 1-D limb profiles and on AI
 ## Install
 
 GitHub only (not PyPI); Python 3.11 or newer, numpy and scipy. Install the
-latest release (v1.0.0):
+latest release (v1.1.0):
 
 ```bash
-pip install "ndst @ git+https://github.com/uobGravWaves/ndst@v1.0.0"
+pip install "ndst @ git+https://github.com/uobGravWaves/ndst@v1.1.0"
 ```
 
 ## Usage
